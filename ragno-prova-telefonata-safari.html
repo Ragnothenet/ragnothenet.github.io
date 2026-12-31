@@ -1,0 +1,3343 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>RAGNO Prova Telefonata Safari</title>
+    <style>
+      :root {
+        --bg: #f2f4ef;
+        --surface: #ffffff;
+        --text: #1c2a21;
+        --dim: #64736a;
+        --border: #dde3d8;
+        --accent: #cdea6b;
+        --forest: #13241b;
+        --forest-2: #1d3528;
+        --lime-dark: #7ba23f;
+        --amber: #e8a33d;
+        --red: #c0392b;
+        --soft: #eef2e9;
+        --soft-2: #fbfcf9;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { min-height: 2.75rem; font: inherit; cursor: pointer; }
+      main { max-width: 46rem; margin: 0 auto; padding: 0.75rem 0.75rem 2rem; }
+
+      .top-line {
+        font-size: 0.95rem; font-weight: 700; text-align: center;
+        color: var(--forest); padding: 0.35rem 0.5rem 0.6rem;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--lime-dark);
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(19, 36, 27, 0.08);
+      }
+      .card-head {
+        background: var(--forest); color: #fff;
+        padding: 0.9rem 1rem;
+        display: flex; align-items: center; gap: 0.75rem;
+      }
+      .head-icon {
+        flex: none; width: 2.75rem; height: 2.75rem; border-radius: 999px;
+        background: var(--accent); color: var(--forest);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.25rem;
+      }
+      .head-main { flex: 1; min-width: 0; }
+      .head-main h1 { margin: 0; font-size: 1.15rem; font-weight: 800; line-height: 1.2; }
+      .head-main p { margin: 0.15rem 0 0; font-size: 0.75rem; color: rgba(255,255,255,0.7); }
+      .head-side { flex: none; text-align: right; }
+      .head-side .state { margin: 0; font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: rgba(255,255,255,0.6); }
+      .head-side .timer { margin: 0; font-family: ui-monospace, monospace; font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+      .card-body { padding: 1rem; }
+
+      .mic-band {
+        position: sticky; top: 0.5rem; z-index: 20;
+        margin: 0.75rem 1rem 0;
+        border-radius: 1rem; padding: 0.75rem 1rem;
+        box-shadow: 0 4px 14px rgba(19, 36, 27, 0.18);
+      }
+      .mic-band .band-text { margin: 0; font-size: 1.15rem; font-weight: 800; line-height: 1.3; }
+      .mic-band .band-sub { margin: 0.15rem 0 0; font-size: 0.875rem; font-weight: 600; opacity: 0.9; }
+      .band-speaking { background: var(--forest); color: #fff; }
+      .band-starting { background: #fcd34d; color: #451a03; }
+      .band-listening { background: var(--accent); color: var(--forest); }
+      .band-restarting { background: #f97316; color: #fff; }
+      .band-screen { background: #075985; color: #fff; }
+      .band-unavailable { background: var(--red); color: #fff; }
+      .band-ended { background: #e5e7eb; color: #374151; }
+
+      .notice { background: var(--soft); border-radius: 0.75rem; padding: 0.6rem 0.9rem; font-size: 0.875rem; margin: 0; }
+      .how { margin: 0.5rem 0 0; font-size: 0.875rem; color: var(--dim); line-height: 1.55; }
+
+      .alert { border-radius: 0.75rem; padding: 0.6rem 0.9rem; font-size: 0.875rem; margin: 0.5rem 0 0; }
+      .alert-warn { border: 1px solid #fcd34d; background: #fffbeb; color: #78350f; font-weight: 500; }
+      .alert-strong { font-weight: 600; }
+      .alert-info { background: var(--soft); font-weight: 500; }
+
+      .caller-note { margin: 0.75rem 0 0; border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.6rem 0.9rem; font-size: 0.875rem; }
+
+      .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
+      .btn { border: none; border-radius: 0.75rem; padding: 0.6rem 1rem; font-size: 0.875rem; font-weight: 700; }
+      .btn-primary { background: var(--forest); color: #fff; }
+      .btn-danger { background: var(--red); color: #fff; }
+      .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); font-weight: 600; }
+      .btn-onlight { background: #fff; }
+      .btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+      .btn-note { margin: 0.4rem 0 0; font-size: 0.75rem; color: var(--dim); line-height: 1.5; }
+
+      .draft-box {
+        margin-top: 0.75rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+        border: 1px solid var(--border); background: var(--soft);
+        border-radius: 0.75rem; padding: 0.6rem 0.9rem; font-size: 0.875rem;
+      }
+      .draft-text { flex: 1 1 16rem; font-weight: 500; }
+
+      .endconfirm {
+        margin-top: 0.75rem; border: 1px solid #fca5a5; background: #fef2f2;
+        border-radius: 0.75rem; padding: 0.75rem 0.9rem; font-size: 0.875rem; color: #7f1d1d;
+      }
+      .endconfirm-title { margin: 0; font-weight: 700; }
+
+      .transcript {
+        margin-top: 1rem; max-height: 46vh; overflow-y: auto;
+        border: 1px solid var(--border); background: var(--soft-2);
+        border-radius: 1rem; padding: 0.9rem;
+        display: flex; flex-direction: column; gap: 0.6rem;
+      }
+      .transcript-empty { margin: 0; font-size: 0.875rem; color: var(--dim); line-height: 1.55; }
+      .msg-row { display: flex; }
+      .msg-right { justify-content: flex-end; }
+      .msg-left { justify-content: flex-start; }
+      .bubble { max-width: 85%; border-radius: 1rem; padding: 0.6rem 0.9rem; font-size: 0.875rem; line-height: 1.55; }
+      .bubble-cliente { background: var(--forest); color: #fff; }
+      .bubble-ragno { background: var(--soft); }
+      .bubble-who { display: block; margin-bottom: 0.15rem; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dim); }
+      .bubble-cliente .bubble-who { color: rgba(255,255,255,0.6); }
+      .msg-sistema {
+        margin: 0 auto; width: fit-content; max-width: 100%;
+        background: #fef3c7; color: #78350f;
+        border-radius: 999px; padding: 0.25rem 0.75rem;
+        text-align: center; font-size: 0.75rem; font-weight: 600;
+      }
+      .speaking-pulse { font-weight: 500; color: var(--dim); animation: pulse 1.2s ease-in-out infinite; }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+      @media (prefers-reduced-motion: reduce) { .speaking-pulse { animation: none; } }
+
+      .panel { margin-top: 0.75rem; border: 1px solid var(--border); border-radius: 1rem; padding: 0.75rem 0.9rem; }
+      .box-title { margin: 0; font-size: 0.875rem; font-weight: 700; }
+      .plain-list { list-style: none; margin: 0.4rem 0 0; padding: 0; font-size: 0.875rem; }
+      .plain-list li { margin-top: 0.25rem; }
+      .note-box { margin: 0.5rem 0 0; background: var(--soft); border-radius: 0.75rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; line-height: 1.5; }
+
+      .log-box ol { list-style: none; margin: 0.5rem 0 0; padding: 0; font-family: ui-monospace, monospace; font-size: 0.75rem; line-height: 1.6; }
+      .log-row { display: flex; gap: 0.5rem; }
+      .log-time { flex: none; font-variant-numeric: tabular-nums; color: var(--dim); }
+      .log-strong { font-weight: 700; color: #78350f; }
+      .log-detail { color: var(--dim); }
+      .log-hint { margin: 0.15rem 0 0; font-size: 0.75rem; color: var(--dim); }
+
+      .order-lines li.order-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.75rem; }
+      .order-qty { font-weight: 700; }
+      .order-amount { font-weight: 600; }
+      .order-note { font-weight: 500; color: var(--lime-dark); }
+      .dim { color: var(--dim); }
+      .order-total { margin: 0.5rem 0 0; border-top: 1px solid var(--border); padding-top: 0.5rem; font-size: 0.875rem; font-weight: 700; }
+
+      .alert-box { margin-top: 0.75rem; border-radius: 0.75rem; padding: 0.75rem 0.9rem; font-size: 0.875rem; }
+      .alert-red { border: 1px solid #fca5a5; background: #fef2f2; color: #7f1d1d; }
+      .alert-amber { border: 1px solid #fcd34d; background: #fffbeb; color: #78350f; }
+      .alert-box .btn { margin-top: 0.5rem; }
+      .staff-ok { margin: 0.5rem 0 0; font-weight: 600; }
+      .alert-amber .staff-ok { margin-top: 0; }
+
+      .ticket-meta { margin: 0.3rem 0 0; font-size: 0.875rem; }
+      .ticket-note {
+        margin: 0.6rem 0 0; background: var(--soft); border-radius: 0.75rem;
+        padding: 0.6rem 0.75rem; font-size: 0.8rem; line-height: 1.5;
+        white-space: pre-wrap; word-break: break-word;
+        font-family: ui-monospace, monospace;
+      }
+
+      .menu-cat { margin: 0.9rem 0 0; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dim); }
+      .menu-items li.order-line { display: flex; justify-content: space-between; gap: 0.75rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="top-line">Prova della telefonata RAGNO — aprila in Safari su iPhone, fuori dall'app.</p>
+
+      <section class="card" aria-label="Simulazione telefonata">
+        <div class="card-head">
+          <span class="head-icon" aria-hidden="true">📞</span>
+          <div class="head-main">
+            <h1>Simulazione telefonata</h1>
+            <p>Trattoria RAGNO · linea asporto e domicilio (demo) · motore conversazionale v2</p>
+          </div>
+          <div class="head-side">
+            <p class="state" id="callStateLabel">In attesa</p>
+            <p class="timer" id="callTimer" aria-label="Durata della chiamata">00:00</p>
+          </div>
+        </div>
+
+        <div class="mic-band band-ended" id="micBand" role="status" aria-live="polite" aria-label="Stato del microfono" data-state="ended" data-mic="off" hidden>
+          <p class="band-text" id="bandText">Chiamata terminata</p>
+          <p class="band-sub" id="bandSub">Microfono chiuso.</p>
+        </div>
+
+        <div class="card-body">
+          <p class="notice">Telefonata simulata nella demo: nessun numero telefonico reale è attivo; telefonia e WhatsApp reali non sono attivi.</p>
+          <p class="how">
+            È un dialogo vocale, non un modulo: tocchi l'unico pulsante e parli. RAGNO capisce ogni frase per intero —
+            piatti (anche una teglia composta con impasto e spicchi diversi), quantità, correzioni in linea («no scusa,
+            domicilio»), nome e indirizzo anche dati in blocco — e risponde subito a voce, confermando in breve ciò che
+            ha capito e chiedendo una cosa alla volta. Prima i piatti, poi nome, orario e indirizzo (solo domicilio,
+            ripetuto e da confermare; zona di consegna dichiarata della demo: solo Quartu Sant'Elena, altre località
+            come Cagliari, Selargius, Monserrato, Quartucciu, Elmas, Assemini o Sestu sono fuori zona e passano a un
+            operatore simulato). Alla chiusura ripete l'ordinazione completa una sola volta, propone una bevanda una
+            sola volta (formato e prezzo da menu, solo se non ce n'è già una in ordine), chiede pagamento (carta a
+            domicilio: POS alla consegna; contanti: anche la banconota per il resto) e numero di richiamata, poi «Ha
+            allergie o intolleranze da segnalare?» — con la regola decisa da Andrea: blocco solo se l'allergia
+            dichiarata incrocia i piatti ordinati o la risposta è incerta, con verifica staff prima della conferma;
+            «nessuna allergia» finisce sul ticket come «Nessuna allergia dichiarata»; mai verifiche automatiche. Solo
+            dopo il tuo «sì» esplicito al riepilogo finale la comanda va in Cucina (KDS) con ticket a campi separati,
+            mostrato in questa pagina. Per il domicilio il totale è solo dei piatti, consegna esclusa: «il costo te lo
+            confermiamo noi», RAGNO non inventa mai un importo di consegna. Per l'asporto il primo ritiro possibile
+            proposto è ora + 20 minuti (tempo di preparazione dichiarato della demo). La demo parte da un chiamante
+            riconosciuto (simulato): il nome è usato nel saluto, l'indirizzo abituale è proposto solo mascherato e mai
+            riletto per intero finché non confermi di essere tu. Limiti dichiarati: l'interprete è un parser locale a
+            regole sul menu demo — non è comprensione libera generale; la dettatura usa la Web Speech API del browser
+            (it-IT) e dipende dal browser. Se dopo una risposta vocale l'ascolto non riparte davvero, la chiamata non
+            resta piantata: passa da sola a risposte a schermo per il resto della prova (avviso in pagina, microfono
+            sempre attivo, nessun pulsante da toccare) e il registro eventi qui sotto mostra cosa è successo, per la
+            diagnosi da screenshot.
+          </p>
+
+          <div id="alerts"></div>
+
+          <p class="caller-note" id="callerNote" role="status" hidden>
+            Chiamante riconosciuto (simulato): <strong>M•••</strong> · numero ••• ••• 214.
+            Il nome è usato nel saluto; scheda e indirizzo abituale restano mascherati finché il cliente non conferma
+            di essere lui («Sì, sono io»). Se è un'altra persona, i dati abituali vengono azzerati e mai mostrati.
+          </p>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="mainBtn">🎙 Avvia chiamata vocale</button>
+            <button type="button" class="btn btn-danger" id="endBtn" hidden>📵 Termina chiamata</button>
+          </div>
+          <p class="btn-note">
+            Un solo pulsante per conversare: parli, a fine frase RAGNO risponde a voce e il microfono si riattiva da
+            solo (mentre RAGNO parla il microfono è in pausa; se il riconoscimento si chiude, si riavvia da solo).
+            Un solo sollecito dopo un silenzio reale prolungato (circa 8 secondi senza nessun evento di parlato,
+            verificato dagli eventi vocali) — solo a microfono davvero attivo, mai a ridosso di uno scambio appena
+            avvenuto e mai mentre stai parlando — poi resta in ascolto senza insistere. Alla tua conferma
+            l'ordine va in Cucina.
+          </p>
+
+          <div class="draft-box" id="draftBox" hidden></div>
+
+          <div class="endconfirm" id="endConfirm" role="alertdialog" aria-label="Conferma termine chiamata" hidden></div>
+
+          <div class="transcript" id="transcript" aria-live="polite" aria-label="Trascrizione della telefonata"></div>
+
+          <div class="panel log-box" id="logBox" aria-label="Registro eventi della prova" hidden>
+            <p class="box-title">Registro eventi della prova</p>
+            <p class="log-hint">
+              Sola lettura: ultimi eventi della chiamata con orario relativo. Se si blocca, uno screenshot di
+              questo registro basta per la diagnosi.
+            </p>
+            <ol id="logList"></ol>
+          </div>
+
+          <div class="panel" id="draftResumeBox" role="status" aria-label="Dati della bozza ripresa, mascherati per privacy" hidden></div>
+
+          <div class="panel" id="orderBox" hidden></div>
+
+          <div class="alert-box" id="staffBox" role="alert" hidden></div>
+
+          <div class="panel" id="ticketBox" aria-label="Ticket dell'ordine confermato" hidden></div>
+
+          <details class="panel">
+            <summary class="box-title">Menù demo completo (quello che puoi ordinare a voce)</summary>
+            <div id="menuList"></div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <script>
+(() => {
+  // ../../home/hatch/workspace/ts-spaces/ragno-beta/client/src/phoneV2.ts
+  function createPhoneSlots() {
+    return {
+      mode: null,
+      lines: [],
+      collectionClosed: false,
+      repeated: false,
+      repeatAccepted: false,
+      upsellDone: false,
+      name: "",
+      identity: "unknown",
+      address: null,
+      addressConfirmed: false,
+      addressCitofonoAsked: false,
+      zoneChecked: false,
+      time: "",
+      proposedTime: "",
+      payment: "",
+      cashNote: "",
+      phone: "",
+      allergenOutcome: "",
+      declaredAllergen: "",
+      allergenMention: "",
+      allergenMentionUncertain: false,
+      staffOk: false,
+      pending: "mode",
+      correcting: "",
+      failTopic: "",
+      failCount: 0,
+      operatorOffered: false,
+      closed: false,
+      draftResume: null
+    };
+  }
+  var PHONE_CALLER = {
+    name: "Monica",
+    maskedName: "M•••",
+    phone: "3335550214",
+    maskedPhone: "••• ••• 214",
+    address: { street: "Via Roma", number: "12", citofono: "Rossi", interno: "" }
+  };
+  var PHONE_DEMO_PREP_MINUTES = 20;
+  var TEGLIA_ID = "m16";
+  var TEGLIA_FLAVORS = ["partenopea", "calabrese", "zingara", "speck e zola", "margherita", "diavola"];
+  var eur = (n) => `€ ${n.toFixed(2).replace(".", ",")}`;
+  function voiceNorm(v) {
+    return v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+  var VOICE_QTY_WORDS = {
+    un: 1,
+    uno: 1,
+    una: 1,
+    due: 2,
+    tre: 3,
+    quattro: 4,
+    cinque: 5,
+    sei: 6,
+    sette: 7,
+    otto: 8,
+    nove: 9,
+    dieci: 10
+  };
+  var QTY_SPEECH = {
+    1: "uno spicchio",
+    2: "due spicchi",
+    3: "tre spicchi",
+    4: "quattro spicchi",
+    5: "cinque spicchi"
+  };
+  function voicePlural(word) {
+    if (word.length < 3)
+      return word;
+    if (word.endsWith("a"))
+      return `${word.slice(0, -1)}e`;
+    if (word.endsWith("o") || word.endsWith("e"))
+      return `${word.slice(0, -1)}i`;
+    return word;
+  }
+  function voiceAliases(item) {
+    const full = voiceNorm(item.name).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+    const words = full.split(" ").filter(Boolean);
+    const forms = new Set;
+    if (full)
+      forms.add(full);
+    const head = words[0];
+    if (head) {
+      forms.add(head);
+      forms.add(voicePlural(head));
+    }
+    if (words.length > 1) {
+      const last = words[words.length - 1] ?? "";
+      forms.add([...words.slice(0, -1), voicePlural(last)].join(" "));
+    }
+    if (full.includes("coca")) {
+      forms.add("coca cola");
+      forms.add("coca");
+    }
+    if (full.includes("vino della casa 75cl")) {
+      forms.add("bottiglia di vino");
+      forms.add("vino");
+    }
+    if (full.includes("vino della casa 50cl")) {
+      forms.delete("vino");
+      forms.delete("vini");
+    }
+    return Array.from(forms).filter((f) => f.length >= 3);
+  }
+  function findVoiceMatches(text, menu) {
+    const candidates = [];
+    for (const item of menu) {
+      for (const alias of voiceAliases(item)) {
+        const re = new RegExp(`\\b${alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "g");
+        let m;
+        while ((m = re.exec(text)) !== null) {
+          candidates.push({ item, start: m.index, end: m.index + m[0].length });
+          if (m[0].length === 0)
+            re.lastIndex++;
+        }
+      }
+    }
+    candidates.sort((a, b) => a.start - b.start || b.end - b.start - (a.end - a.start));
+    const accepted = [];
+    for (const c of candidates) {
+      if (accepted.some((a) => c.start < a.end && c.end > a.start))
+        continue;
+      accepted.push(c);
+    }
+    return accepted.sort((a, b) => a.start - b.start);
+  }
+  var PHONE_FILLERS = new Set([
+    "il",
+    "lo",
+    "la",
+    "gli",
+    "le",
+    "di",
+    "del",
+    "dello",
+    "della",
+    "dei",
+    "delle",
+    "a",
+    "al",
+    "allo",
+    "alla",
+    "alle",
+    "e",
+    "ed",
+    "per",
+    "favore",
+    "vorrei",
+    "voglio",
+    "desidero",
+    "grazie",
+    "anche",
+    "poi",
+    "mi",
+    "ci",
+    "piatto",
+    "piatti",
+    "ordine",
+    "ordinare",
+    "comanda",
+    "tavolo",
+    "numero",
+    "asporto",
+    "domicilio",
+    "consegna",
+    "consegnare",
+    "ritiro",
+    "ritirare",
+    "locale",
+    "casa",
+    "stasera",
+    "domani",
+    "sera",
+    "mattina",
+    "pronto",
+    "buonasera",
+    "buongiorno",
+    "allora",
+    "dunque",
+    "ecco",
+    "scusa",
+    "scusi",
+    "sbagliato",
+    "sbagliata",
+    "nome",
+    "chiamo",
+    "sono",
+    "citofono",
+    "interno",
+    "scala",
+    "piano",
+    "via",
+    "civico",
+    "contanti",
+    "carta",
+    "banconota",
+    "importo",
+    "esatto",
+    "euro",
+    "allergia",
+    "allergie",
+    "allergico",
+    "allergica",
+    "intolleranza",
+    "intolleranze",
+    "teglia",
+    "teglie",
+    "farcita",
+    "farcite",
+    "impasto",
+    "alto",
+    "alta",
+    "alti",
+    "classico",
+    "classica",
+    "spicchio",
+    "spicchi",
+    "condita",
+    "condito",
+    "gusti",
+    "gusto",
+    "scelta",
+    "scegliere",
+    "quella",
+    "quello",
+    "questa",
+    "questo",
+    "telefono",
+    "richiamare",
+    "richiamata",
+    "pagare",
+    "pagamento",
+    "paghero",
+    "altro",
+    "tutto",
+    "basta",
+    "cosi",
+    "niente",
+    "nessuno",
+    "nessuna",
+    "nessun",
+    "perfetto",
+    "bene",
+    "corretto",
+    "corretta",
+    "confermo",
+    "conferma",
+    "operatore",
+    "persona",
+    "umano",
+    "aggiungi",
+    "aggiungere",
+    "togli",
+    "solo",
+    "pure",
+    "dica",
+    "dimmi",
+    "fare",
+    "fatto",
+    "prendo",
+    "prendiamo",
+    "alle",
+    "ora",
+    "ore",
+    "minuti",
+    "minuto",
+    "mezzo",
+    "mezza",
+    "tra",
+    "fra",
+    "si",
+    "no",
+    "ok",
+    "va",
+    "non",
+    "ho",
+    "che",
+    "con",
+    "senza",
+    "in",
+    "un"
+  ]);
+  var GENERIC_CATEGORY_WORDS = {
+    pizza: "Pizze",
+    pizze: "Pizze",
+    bevanda: "Bevande",
+    bevande: "Bevande",
+    bibita: "Bevande",
+    bibite: "Bevande",
+    dolce: "Dolci",
+    dolci: "Dolci",
+    antipasto: "Antipasti",
+    antipasti: "Antipasti",
+    primo: "Primi",
+    primi: "Primi",
+    secondo: "Secondi",
+    secondi: "Secondi"
+  };
+  var CATEGORY_SPOKEN_LABEL = {
+    Pizze: "pizza",
+    Bevande: "bevanda",
+    Dolci: "dolce",
+    Antipasti: "antipasto",
+    Primi: "primo",
+    Secondi: "secondo"
+  };
+  function categoryQuestion(cat, menu) {
+    const names = menu.filter((m) => m.cat === cat && m.available).map((m) => m.name);
+    const label = CATEGORY_SPOKEN_LABEL[cat] ?? cat.toLowerCase();
+    if (names.length === 0)
+      return `Quale ${label} desidera?`;
+    return `Quale ${label} desidera? A menu: ${names.join(", ")}.`;
+  }
+  function parseMenuItems(work, menu) {
+    const items = menu.filter((m) => m.id !== TEGLIA_ID);
+    const matches = findVoiceMatches(work, items);
+    const consumed = matches.map((m) => [m.start, m.end]);
+    const lines = [];
+    const unavailable = [];
+    const anziIdx = work.search(/\banzi\b/);
+    const createdBeforeAnzi = new Map;
+    const replacedAfterAnzi = new Set;
+    matches.forEach((m, i) => {
+      const prevEnd = i === 0 ? 0 : matches[i - 1]?.end ?? 0;
+      const nextStart = i + 1 < matches.length ? matches[i + 1]?.start ?? work.length : work.length;
+      const before = work.slice(prevEnd, m.start).split(/\s+/).filter(Boolean);
+      let qty = 1;
+      for (let k = before.length - 1;k >= 0; k--) {
+        const tok = before[k] ?? "";
+        if (/^\d+$/.test(tok)) {
+          qty = Math.min(20, Math.max(1, Number(tok)));
+          break;
+        }
+        if (VOICE_QTY_WORDS[tok] != null) {
+          qty = VOICE_QTY_WORDS[tok] ?? 1;
+          break;
+        }
+      }
+      let note = "";
+      const trail = work.slice(m.end, nextStart);
+      const nm = trail.match(/\b(senza|con)\s+([a-z0-9 ]+?)(?=\s+e\s+(?:un|una|uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|\d)|\s*$)/);
+      if (nm && nm.index != null) {
+        const noteWords = (nm[2] ?? "").trim().split(/\s+/).filter(Boolean);
+        while (noteWords.length > 0) {
+          const lastW = noteWords[noteWords.length - 1] ?? "";
+          if (VOICE_QTY_WORDS[lastW] != null || /^\d+$/.test(lastW))
+            noteWords.pop();
+          else
+            break;
+        }
+        if (noteWords.length > 0)
+          note = `${nm[1]} ${noteWords.join(" ")}`;
+        consumed.push([m.end + nm.index, m.end + nm.index + nm[0].length]);
+      }
+      if (!m.item.available) {
+        if (!unavailable.includes(m.item.name))
+          unavailable.push(m.item.name);
+        return;
+      }
+      const existing = lines.find((l) => l.item.id === m.item.id);
+      if (existing) {
+        const replace = anziIdx >= 0 && m.start > anziIdx && createdBeforeAnzi.get(m.item.id) === true && !replacedAfterAnzi.has(m.item.id);
+        if (replace) {
+          existing.qty = qty;
+          replacedAfterAnzi.add(m.item.id);
+        } else {
+          existing.qty += qty;
+        }
+        if (!existing.note && note)
+          existing.note = note;
+      } else {
+        lines.push({ item: m.item, qty, note });
+        createdBeforeAnzi.set(m.item.id, anziIdx >= 0 && m.start < anziIdx);
+      }
+    });
+    const chars = work.split("");
+    for (const [a, b] of consumed) {
+      for (let k = a;k < b && k < chars.length; k++)
+        chars[k] = " ";
+    }
+    const unknownSet = new Set;
+    const categorySet = new Set;
+    for (const tok of chars.join("").split(/\s+/).filter(Boolean)) {
+      if (PHONE_FILLERS.has(tok) || VOICE_QTY_WORDS[tok] != null)
+        continue;
+      if (/^\d+$/.test(tok) || tok.length < 3)
+        continue;
+      if (/allerg|intolleran|glutine|lattosio|arachid|crostace|celiac/.test(tok))
+        continue;
+      const cat = GENERIC_CATEGORY_WORDS[tok];
+      if (cat && items.some((m) => m.cat === cat && m.available)) {
+        categorySet.add(cat);
+        continue;
+      }
+      unknownSet.add(tok);
+    }
+    return { lines, unavailable, unknown: Array.from(unknownSet), categories: Array.from(categorySet) };
+  }
+  var FLAVOR_RE = /(speck e zola|spec e zola|speck zola|partenopea|calabrese|zingara|margherita|margherite|diavola|diavole)/g;
+  var FLAVOR_CANON = {
+    "speck e zola": "speck e zola",
+    "spec e zola": "speck e zola",
+    "speck zola": "speck e zola",
+    partenopea: "partenopea",
+    calabrese: "calabrese",
+    zingara: "zingara",
+    margherita: "margherita",
+    margherite: "margherita",
+    diavola: "diavola",
+    diavole: "diavola"
+  };
+  function flavorQtyBefore(norm, from, at) {
+    const before = norm.slice(Math.max(from, at - 26), at);
+    const m = before.match(/(uno|un|una|due|tre|quattro|cinque|\d+)\s+spicch\w*\s*$/);
+    if (m && m[1])
+      return VOICE_QTY_WORDS[m[1]] ?? (Number(m[1]) || 1);
+    return 1;
+  }
+  function parseTeglia(norm) {
+    const tm = norm.match(/\btegli[ae]\b/);
+    if (!tm || tm.index == null)
+      return null;
+    const start = tm.index;
+    let end = norm.length;
+    const rest = norm.slice(start);
+    const cut = rest.search(/\s+(poi|inoltre|e anche)\s+|\s+e\s+(?:un|una|uno|due|tre|quattro|cinque|\d+)\s+(?=coca|birra|vino|acqua|caffe|margherit|diavol|bruschett|burrata|tagliatell|risotto|tagliata|branzino|tiramisu)/);
+    if (cut > 0)
+      end = start + cut;
+    const seg = norm.slice(start, end);
+    let qty = 1;
+    const beforeWords = norm.slice(Math.max(0, start - 20), start).split(/\s+/).filter(Boolean);
+    for (let k = beforeWords.length - 1;k >= 0; k--) {
+      const tok = beforeWords[k] ?? "";
+      if (/^\d+$/.test(tok)) {
+        qty = Math.min(10, Math.max(1, Number(tok)));
+        break;
+      }
+      if (VOICE_QTY_WORDS[tok] != null) {
+        qty = VOICE_QTY_WORDS[tok] ?? 1;
+        break;
+      }
+    }
+    const impasto = /\bimpasto\s+alto\b|\balt[oa]\b/.test(seg) ? "alto" : /\bimpasto\s+classico\b|\bclassic[oa]\b/.test(seg) ? "classico" : null;
+    const spicchi = [];
+    const blankSpans = [[start, start + tm[0].length]];
+    FLAVOR_RE.lastIndex = 0;
+    let fm;
+    const segRe = new RegExp(FLAVOR_RE.source, "g");
+    while ((fm = segRe.exec(seg)) !== null) {
+      const canon = FLAVOR_CANON[fm[1] ?? ""] ?? "";
+      if (!canon)
+        continue;
+      const q = flavorQtyBefore(norm, start, start + fm.index);
+      for (let i = 0;i < q; i++)
+        spicchi.push(canon);
+      blankSpans.push([start + fm.index, start + fm.index + fm[0].length]);
+    }
+    return { qty, impasto, spicchi, blankSpans };
+  }
+  function parseFlavorsAlone(norm) {
+    const spicchi = [];
+    const blankSpans = [];
+    const re = new RegExp(FLAVOR_RE.source, "g");
+    let fm;
+    while ((fm = re.exec(norm)) !== null) {
+      const canon = FLAVOR_CANON[fm[1] ?? ""] ?? "";
+      if (!canon)
+        continue;
+      const before = norm.slice(Math.max(0, fm.index - 26), fm.index);
+      const viaSpicchio = /spicch\w*\s*$/.test(before) || /(?:uno|un|una|due|tre|quattro|cinque|\d+)\s+spicch\w*\s+$/.test(before);
+      if ((canon === "margherita" || canon === "diavola") && !viaSpicchio)
+        continue;
+      const q = flavorQtyBefore(norm, 0, fm.index);
+      for (let i = 0;i < q; i++)
+        spicchi.push(canon);
+      blankSpans.push([fm.index, fm.index + fm[0].length]);
+    }
+    return { spicchi, blankSpans };
+  }
+  function parseImpastoWord(norm) {
+    if (/\bimpasto\s+alto\b|\bquella alta\b|\balt[oa]\b/.test(norm))
+      return "alto";
+    if (/\bimpasto\s+classico\b|\bclassic[oa]\b/.test(norm))
+      return "classico";
+    return null;
+  }
+  function parsePickupTime(raw, opts) {
+    const t = voiceNorm(raw);
+    const pad = (n) => String(n).padStart(2, "0");
+    if (/\btra mezz ?ora\b|\bfra mezz ?ora\b|\bmezz ?ora\b/.test(t)) {
+      const d = new Date(Date.now() + 30 * 60000);
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+    const inMin = t.match(/\b(?:tra|fra)\s+(\d{1,3})\s+minut/);
+    if (inMin && inMin[1]) {
+      const d = new Date(Date.now() + Number(inMin[1]) * 60000);
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+    const contextual = Boolean(opts?.atTimeStep) || /\b(alle|ore|per le)\b/.test(t);
+    let m = t.match(/(\d{1,2})\s*[:.]\s*(\d{1,2})/);
+    if (!m && contextual)
+      m = t.match(/(\d{1,2})\s+e\s+(\d{1,2})/);
+    if (m && m[1] && m[2]) {
+      const h = Number(m[1]);
+      const min = Number(m[2]);
+      if (h >= 0 && h <= 23 && min >= 0 && min <= 59)
+        return `${pad(h)}:${pad(min)}`;
+      return null;
+    }
+    if (!contextual)
+      return null;
+    m = t.match(/(\d{1,2})\s*(?:in punto)?\s*$/);
+    if (!m)
+      m = t.match(/\balle\s+(\d{1,2})\b/);
+    if (m && m[1]) {
+      const h = Number(m[1]);
+      if (h >= 0 && h <= 23)
+        return `${pad(h)}:00`;
+    }
+    return null;
+  }
+  function firstPickupTime(from = new Date) {
+    const d = new Date(from.getTime() + PHONE_DEMO_PREP_MINUTES * 60000);
+    d.setSeconds(0, 0);
+    const rem = d.getMinutes() % 5;
+    if (rem !== 0)
+      d.setMinutes(d.getMinutes() + (5 - rem));
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  function extractPickupName(raw) {
+    const t = raw.trim().replace(/[\s.!?]+$/, "").replace(/^(mi chiamo|il nome e|a nome|sono|nome|per)\s+/i, "").trim();
+    if (!t)
+      return "";
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  function extractName(raw, norm, opts) {
+    const chiamo = raw.match(/mi chiamo\s+([^,.;]+)/i);
+    if (chiamo && chiamo[1])
+      return extractPickupName(chiamo[1].split(/\s+(?:via|viale|piazza|corso)\s+/i)[0] ?? "");
+    const aNome = raw.match(/(?:il nome e|a nome)\s+([^,.;]+)/i);
+    if (aNome && aNome[1])
+      return extractPickupName(aNome[1].split(/\s+(?:via|viale|piazza|corso)\s+/i)[0] ?? "");
+    if (/^sono\s+/i.test(raw.trim())) {
+      const words = raw.trim().replace(/[\s.!?]+$/, "").split(/\s+/).slice(1);
+      const stop = new Set(["allergico", "allergica", "io", "un", "una", "celiaco", "celiaca", "intollerante"]);
+      const first = (words[0] ?? "").toLowerCase();
+      if (first && !stop.has(first) && !/^(via|viale|piazza|corso)$/.test(first)) {
+        const taken = [];
+        for (const w of words) {
+          if (/^(via|viale|piazza|corso|in|a|per)$/i.test(w))
+            break;
+          taken.push(w.replace(/,+$/, ""));
+          if (taken.length >= 2)
+            break;
+        }
+        const candidate = taken.join(" ");
+        if (candidate && (opts.pendingName || opts.hasAddress || taken.length >= 2)) {
+          return extractPickupName(candidate);
+        }
+      }
+    }
+    if (opts.pendingName) {
+      const words = norm.split(/\s+/).filter(Boolean);
+      if (words.length >= 1 && words.length <= 3 && !/allerg|intolleran/.test(norm)) {
+        return extractPickupName(raw);
+      }
+    }
+    return "";
+  }
+  function extractDeliveryAddress(raw) {
+    const t = raw.trim().replace(/[\s.!?]+$/, "").replace(/^(l indirizzo e|indirizzo e|indirizzo|abito in|abito a|in|a)\s+/i, "").trim();
+    if (!t)
+      return "";
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  var IT_NUM_UNITS = {
+    uno: 1,
+    due: 2,
+    tre: 3,
+    quattro: 4,
+    cinque: 5,
+    sei: 6,
+    sette: 7,
+    otto: 8,
+    nove: 9,
+    dieci: 10,
+    undici: 11,
+    dodici: 12,
+    tredici: 13,
+    quattordici: 14,
+    quindici: 15,
+    sedici: 16,
+    diciassette: 17,
+    diciotto: 18,
+    diciannove: 19
+  };
+  var IT_NUM_TENS = {
+    venti: 20,
+    trenta: 30,
+    quaranta: 40,
+    cinquanta: 50,
+    sessanta: 60,
+    settanta: 70,
+    ottanta: 80,
+    novanta: 90
+  };
+  function italianNumberWords(words) {
+    const norm = words.map((w) => voiceNorm(w).replace(/[^a-z]/g, ""));
+    if (norm.length === 1) {
+      const w = norm[0] ?? "";
+      if (IT_NUM_UNITS[w] != null)
+        return IT_NUM_UNITS[w] ?? null;
+      if (IT_NUM_TENS[w] != null)
+        return IT_NUM_TENS[w] ?? null;
+      for (const [tensWord, tensVal] of Object.entries(IT_NUM_TENS)) {
+        if (!w.startsWith(tensWord))
+          continue;
+        const rest = w.slice(tensWord.length);
+        if (rest && IT_NUM_UNITS[rest] != null)
+          return tensVal + (IT_NUM_UNITS[rest] ?? 0);
+      }
+      for (const [tensWord, tensVal] of Object.entries(IT_NUM_TENS)) {
+        const stem = tensWord.slice(0, -1);
+        if (!w.startsWith(stem))
+          continue;
+        const rest = w.slice(stem.length);
+        if ((rest === "uno" || rest === "otto") && IT_NUM_UNITS[rest] != null) {
+          return tensVal + (IT_NUM_UNITS[rest] ?? 0);
+        }
+      }
+      return null;
+    }
+    if (norm.length === 2) {
+      const [a = "", b = ""] = norm;
+      if (IT_NUM_TENS[a] != null && IT_NUM_UNITS[b] != null && (IT_NUM_UNITS[b] ?? 99) < 10) {
+        return (IT_NUM_TENS[a] ?? 0) + (IT_NUM_UNITS[b] ?? 0);
+      }
+    }
+    return null;
+  }
+  function splitStreetNumber(chunk) {
+    const tokens = chunk.trim().split(/\s+/).filter(Boolean);
+    for (let i = 1;i < tokens.length; i++) {
+      const tok = tokens[i] ?? "";
+      if (/^\d{1,4}[A-Za-z]?$/.test(tok)) {
+        const street = tokens.slice(0, i).join(" ");
+        if (street.length < 2)
+          return null;
+        return { street, number: tok };
+      }
+    }
+    for (let i = 1;i < tokens.length - 1; i++) {
+      for (const take of [2, 1]) {
+        if (i + take > tokens.length - 1)
+          continue;
+        const value = italianNumberWords(tokens.slice(i, i + take));
+        if (value != null) {
+          const street = tokens.slice(0, i).join(" ");
+          if (street.length >= 2)
+            return { street, number: String(value) };
+        }
+      }
+    }
+    for (const take of [2, 1]) {
+      if (tokens.length > take) {
+        const value = italianNumberWords(tokens.slice(tokens.length - take));
+        if (value != null) {
+          const street = tokens.slice(0, tokens.length - take).join(" ");
+          if (street.length >= 2)
+            return { street, number: String(value) };
+        }
+      }
+    }
+    return null;
+  }
+  function parseFullAddress(raw) {
+    let t = raw.trim().replace(/[\s.!?]+$/, "");
+    let citofono = "";
+    let interno = "";
+    const citM = t.match(/(?:,?\s*)citofono\s+([^,]+?)(?=,?\s*(?:interno|scala|piano)\s+|$)/i);
+    if (citM && citM[1] && citM.index != null) {
+      citofono = citM[1].trim();
+      t = (t.slice(0, citM.index) + t.slice(citM.index + citM[0].length)).replace(/,\s*,/g, ",").replace(/,\s*$/, "").trim();
+    }
+    const intM = t.match(/(?:,?\s*)((?:interno|scala|piano)\s+[^,]+?)\s*$/i);
+    if (intM && intM[1] && intM.index != null) {
+      interno = intM[1].trim();
+      t = t.slice(0, intM.index).replace(/,\s*$/, "").trim();
+    }
+    const sn = splitStreetNumber(t);
+    if (!sn)
+      return null;
+    const street = extractDeliveryAddress(sn.street);
+    if (street.length < 3)
+      return null;
+    return { street, number: sn.number.replace(/\s+/g, ""), citofono, interno };
+  }
+  function extractAddressPieces(raw) {
+    const kw = raw.search(/\b(via|viale|piazza|corso|vicolo|lungomare|strada|piazzale)\b/i);
+    const full = kw >= 0 ? parseFullAddress(raw.slice(kw)) : null;
+    if (full)
+      return { pieces: full, fullBlock: true };
+    const pieces = {};
+    let work = raw;
+    const citM = work.match(/citofono\s+([^,.;]+?)(?=\s+(?:interno|scala|piano)\s+|,|;|$)/i);
+    if (citM && citM[1] && citM.index != null) {
+      pieces.citofono = citM[1].trim().replace(/[\s.!?]+$/, "");
+      work = work.slice(0, citM.index) + work.slice(citM.index + citM[0].length);
+    }
+    const intM = work.match(/((?:interno|scala|piano)\s+[^,.;]+?)\s*(?:,|;|$)/i);
+    if (intM && intM[1] && intM.index != null) {
+      pieces.interno = intM[1].trim().replace(/[\s.!?]+$/, "");
+      work = work.slice(0, intM.index) + work.slice(intM.index + intM[0].length);
+    }
+    const streetM = work.match(/(via|viale|piazza|corso|vicolo|lungomare|strada|piazzale)\s+([^,.;]+)/i);
+    if (streetM && streetM[2]) {
+      const chunk = streetM[2].trim().replace(/[\s.!?]+$/, "");
+      const sn = splitStreetNumber(chunk);
+      if (sn) {
+        const street = extractDeliveryAddress(`${streetM[1]} ${sn.street}`);
+        if (street.length >= 3) {
+          pieces.street = street;
+          pieces.number = sn.number.replace(/\s+/g, "");
+        }
+      } else {
+        const street = extractDeliveryAddress(`${streetM[1]} ${chunk}`);
+        if (street.length >= 3)
+          pieces.street = street;
+      }
+    }
+    return { pieces, fullBlock: false };
+  }
+  var DELIVERY_ZONE_OUT = ["cagliari", "selargius", "monserrato", "quartucciu", "elmas", "assemini", "sestu"];
+  function addressOutOfZone(text) {
+    const t = voiceNorm(text);
+    for (const loc of DELIVERY_ZONE_OUT)
+      if (t.includes(loc))
+        return loc;
+    return null;
+  }
+  function parsePaymentMethod(raw) {
+    const t = voiceNorm(raw);
+    if (/\bcontant|\bcash\b/.test(t))
+      return "Contanti";
+    if (/\bcarta\b|bancomat|\bpos\b|credito|debito/.test(t))
+      return "Carta";
+    return null;
+  }
+  function parseCashNote(raw, cashContext) {
+    const t = voiceNorm(raw);
+    const explicit = /\bbanconot|\bcontant|\bresto\b|\besatt/.test(t);
+    if (!cashContext && !explicit)
+      return null;
+    if (/\besatt|giust[oa]\b|contat[oi] giust/.test(t))
+      return "importo esatto";
+    if (/non so|non saprei|boh|non ricordo/.test(t))
+      return "banconota non indicata";
+    const m = t.match(/\b(100|50|20|10|5)\b/);
+    if (m && m[1])
+      return `banconota da ${m[1]} €`;
+    return null;
+  }
+  function extractCallbackPhone(raw, pendingPhone) {
+    const m = raw.match(/(?:\+?39[\s.]*)?(3\d{2}[\s.]?\d{3}[\s.]?\d{4}|3\d{2}[\s.]?\d{6,7}|0\d{1,3}[\s.]?\d{5,8})/);
+    if (m) {
+      const digits = m[0].replace(/\D/g, "").replace(/^39(?=3\d{9}$)/, "");
+      if (digits.length >= 6 && digits.length <= 15)
+        return digits;
+    }
+    if (pendingPhone) {
+      const digits = raw.replace(/\D/g, "");
+      if (digits.length >= 6 && digits.length <= 15)
+        return digits;
+    }
+    return null;
+  }
+  var ALLERGEN_STEMS = [
+    { stem: "glutin", label: "glutine" },
+    { stem: "lattos", label: "lattosio" },
+    { stem: "latte", label: "latte" },
+    { stem: "arachid", label: "arachidi" },
+    { stem: "crostace", label: "crostacei" },
+    { stem: "uova", label: "uova" },
+    { stem: "uovo", label: "uova" },
+    { stem: "pesce", label: "pesce" },
+    { stem: "solfit", label: "solfiti" },
+    { stem: "frutta secca", label: "frutta secca" },
+    { stem: "noci", label: "frutta secca" },
+    { stem: "sedano", label: "sedano" },
+    { stem: "soia", label: "soia" },
+    { stem: "senape", label: "senape" },
+    { stem: "sesamo", label: "sesamo" }
+  ];
+  function parseAllergenAnswer(raw) {
+    const t = voiceNorm(raw);
+    if (/non lo so|non saprei|non sono sicur|non ricordo|forse|boh|non saprei dire/.test(t))
+      return { kind: "uncertain" };
+    for (const a of ALLERGEN_STEMS)
+      if (t.includes(a.stem))
+        return { kind: "declared", label: a.label };
+    if (/\bno\b|nessun|niente|non ho|non ne ho|non c e/.test(t))
+      return { kind: "none" };
+    if (/allerg|intolleran/.test(t) || /^\s*si\b/.test(t))
+      return { kind: "ask_detail" };
+    return { kind: "unknown" };
+  }
+  function allergenCrossing(label, ls) {
+    const entry = ALLERGEN_STEMS.find((a) => a.label === label);
+    const stem = entry ? entry.stem : voiceNorm(label);
+    return ls.filter((l) => voiceNorm(l.item.allergens).includes(stem)).map((l) => l.item.name);
+  }
+  function phoneTotal(ls) {
+    return ls.reduce((s, l) => s + l.item.price * l.qty, 0);
+  }
+  function spicchiGroups(spicchi) {
+    const out = [];
+    for (const f of spicchi) {
+      const ex = out.find((g) => g.flavor === f);
+      if (ex)
+        ex.qty++;
+      else
+        out.push({ flavor: f, qty: 1 });
+    }
+    return out;
+  }
+  function spicchiText(spicchi) {
+    const groups = spicchiGroups(spicchi);
+    if (groups.every((g) => g.qty === 1))
+      return groups.map((g) => g.flavor).join(", ");
+    return groups.map((g) => `${g.qty} spicchi ${g.flavor}`).join(", ");
+  }
+  function spicchiSpeech(spicchi) {
+    const groups = spicchiGroups(spicchi);
+    const parts = groups.map((g) => `${QTY_SPEECH[g.qty] ?? `${g.qty} spicchi`} ${g.flavor}`);
+    if (parts.length <= 1)
+      return parts.join("");
+    return `${parts.slice(0, -1).join(", ")} e ${parts[parts.length - 1] ?? ""}`;
+  }
+  function phoneLineLabel(l) {
+    if (l.item.id === TEGLIA_ID) {
+      const base = `Teglia farcita${l.impasto ? ` con impasto ${l.impasto}` : ""}`;
+      return l.spicchi && l.spicchi.length > 0 ? `${base} — spicchi: ${spicchiText(l.spicchi)}` : base;
+    }
+    return l.item.name;
+  }
+  function phoneLineSpeech(l) {
+    if (l.item.id === TEGLIA_ID) {
+      const base = `teglia farcita${l.impasto ? ` con impasto ${l.impasto}` : ""}`;
+      return l.spicchi && l.spicchi.length > 0 ? `${base}, con ${spicchiSpeech(l.spicchi)}` : base;
+    }
+    return `${l.qty} × ${l.item.name}${l.note ? ` (${l.note})` : ""}`;
+  }
+  function phoneRecap(ls) {
+    return ls.map((l) => `${l.qty} × ${phoneLineLabel(l)}${l.note ? ` (${l.note})` : ""} — ${eur(l.item.price * l.qty)}`).join("; ");
+  }
+  function payLabel(pay, mode, cashNote) {
+    if (pay === "Carta")
+      return mode === "domicilio" ? "POS alla consegna" : "Carta — da pagare al ritiro";
+    if (pay === "Contanti")
+      return cashNote ? `Contanti (${cashNote})` : "Contanti";
+    return pay;
+  }
+  function composePhoneAddress(a) {
+    return `${a.street} ${a.number}${a.citofono ? ` · Citofono: ${a.citofono}` : ""}${a.interno ? ` · ${a.interno}` : ""}`;
+  }
+  function maskPhoneAddressText(address) {
+    return address.split(" · ").map((seg, i) => {
+      if (i === 0) {
+        const words = seg.split(/\s+/).filter(Boolean);
+        const first = words[0] ?? "";
+        const second = words[1] ?? "";
+        if (words.length >= 3) {
+          const last = words[words.length - 1] ?? "";
+          return `${first} ${second.charAt(0)}•••${/^\d/.test(last) ? ` ${last}` : ""}`;
+        }
+        if (words.length === 2)
+          return /^\d/.test(second) ? `${first} •••` : `${first} ${second.charAt(0)}•••`;
+        if (words.length === 1)
+          return `${first.charAt(0)}•••`;
+        return seg;
+      }
+      if (/^citofono:/i.test(seg))
+        return "Citofono: •••";
+      return seg.replace(/^(\S+)\s+.*$/, "$1 •••");
+    }).join(" · ");
+  }
+  function maskPhoneNumber(phone) {
+    const digits = phone.replace(/\D/g, "");
+    if (digits.length <= 3)
+      return phone;
+    return `${"•".repeat(digits.length - 3)}${digits.slice(-3)}`;
+  }
+  function maskPhoneName(name) {
+    const trimmed = name.trim();
+    if (!trimmed)
+      return name;
+    return `${trimmed.charAt(0)}•••`;
+  }
+  function allergenTicketLine(slots) {
+    return slots.allergenOutcome === "none" ? "Allergeni: Nessuna allergia dichiarata" : slots.allergenOutcome === "declared_ok" ? `Allergeni: allergia dichiarata — ${slots.declaredAllergen} (nessun incrocio con i piatti ordinati)` : slots.allergenOutcome === "blocked" ? `Allergeni: ${slots.declaredAllergen} · Verifica staff registrata` : "Allergeni: passo non completato";
+  }
+  function phoneGreeting() {
+    const h = new Date().getHours();
+    const hello = h >= 17 || h < 5 ? "Buonasera" : "Buongiorno";
+    return `${hello} ${PHONE_CALLER.name}, sono l'assistente automatico di RAGNO (demo). Mi dica pure cosa desidera.`;
+  }
+  function phoneNudgeText(pending) {
+    const map = {
+      mode: "È ancora in linea? Asporto o domicilio?",
+      items: "È ancora in linea? Mi dica pure i piatti.",
+      impasto: "È ancora in linea? Impasto alto o classico?",
+      spicchi: "È ancora in linea? Con quali spicchi?",
+      repeat: "È ancora in linea? L'ordinazione è corretta?",
+      upsell: "È ancora in linea? Anche qualcosa da bere?",
+      name: "È ancora in linea? Il nome per l'ordine?",
+      time: "È ancora in linea? Per che ora?",
+      address: "È ancora in linea? L'indirizzo di consegna?",
+      address_piece: "È ancora in linea? La ascolto.",
+      address_confirm: "È ancora in linea? L'indirizzo è corretto?",
+      identity_address: "È ancora in linea? Usiamo l'indirizzo abituale?",
+      payment: "È ancora in linea? Contanti o carta?",
+      cashnote: "È ancora in linea? Che banconota userà?",
+      phone: "È ancora in linea? Il numero di telefono?",
+      allergens: "È ancora in linea? Ha allergie da segnalare?",
+      allergen_detail: "È ancora in linea? Quale allergia segnalo?",
+      confirm: "È ancora in linea? «Sì» per confermare.",
+      correct_what: "È ancora in linea? Cosa correggiamo?",
+      draft_identity: "È ancora in linea? È lei della bozza salvata?"
+    };
+    return map[pending] ?? "È ancora in linea? La ascolto.";
+  }
+  function createListenGuard() {
+    return {
+      wantListen: false,
+      speaking: false,
+      recAlive: false,
+      listenSince: -1,
+      lastSpeechAt: -1,
+      sessionStartAt: 0,
+      heardSpeech: false,
+      emptyEnds: 0,
+      nudgeUsed: false
+    };
+  }
+  function listenOpened(g, now) {
+    g.recAlive = true;
+    g.sessionStartAt = now;
+    g.heardSpeech = false;
+    if (now > g.listenSince)
+      g.listenSince = now;
+  }
+  function listenSpeech(g, now) {
+    g.lastSpeechAt = now;
+    g.heardSpeech = true;
+  }
+  function listenClientSpoke(g) {
+    g.nudgeUsed = false;
+    g.heardSpeech = true;
+  }
+  function listenSpeakStart(g) {
+    g.speaking = true;
+  }
+  function listenSpeakEnd(g, now) {
+    g.speaking = false;
+    if (now > g.listenSince)
+      g.listenSince = now;
+  }
+  function listenNoteNudge(g) {
+    g.nudgeUsed = true;
+  }
+  function listenShouldNudge(g, now, silenceMs) {
+    if (!g.wantListen || !g.recAlive || g.speaking || g.nudgeUsed)
+      return false;
+    const base = Math.max(g.listenSince, g.lastSpeechAt);
+    return base >= 0 && now - base >= silenceMs;
+  }
+  function listenClosed(g, now) {
+    const wasAlive = g.recAlive;
+    g.recAlive = false;
+    if (!g.wantListen || g.speaking)
+      return "stop";
+    if (wasAlive) {
+      const duration = now - g.sessionStartAt;
+      if (g.heardSpeech || duration >= 800)
+        g.emptyEnds = 0;
+      else
+        g.emptyEnds += 1;
+    }
+    return "restart";
+  }
+  var YES_RE = /\bsi\b|conferm|corrett|ok|va bene|esatt|procedi|perfetto|d accordo/;
+  var NO_RE = /\bno\b|corregg|sbagliat|non va/;
+  var DONE_RE = /\be tutto\b|basta cosi|nient ?altro|non voglio altro|ho finito|\bfinito\b|va bene cosi|posto cosi/;
+  var OTHER_PERSON_RE = /altra persona|non sono io|non sono (quella|quello|lei)/;
+  var SELF_RE = /sono io|stessa persona|si sono|sono proprio io/;
+  var OPERATOR_RE = /operatore|persona vera|essere umano|parlare con (una persona|qualcuno)/;
+  var CORRECTION_RE = /no scusa|scusa|anzi|ho sbagliato|in realta|volevo dire|non .+ ma /;
+  function blankSpans(text, spans) {
+    const chars = text.split("");
+    for (const [a, b] of spans) {
+      for (let k = a;k < b && k < chars.length; k++)
+        chars[k] = " ";
+    }
+    return chars.join("");
+  }
+  function interpret(raw, slots, menu) {
+    const norm = voiceNorm(raw);
+    const work0 = ` ${norm.replace(/[^a-z0-9]/g, " ")} `;
+    const out = {
+      mode: null,
+      modeChanged: false,
+      addedLines: [],
+      removedLabels: [],
+      tegliaTouched: false,
+      name: "",
+      addressPieces: {},
+      addressFullBlock: false,
+      time: "",
+      payment: "",
+      cashNote: "",
+      phone: "",
+      allergen: null,
+      done: DONE_RE.test(norm),
+      yes: false,
+      no: false,
+      selfIdentity: false,
+      otherPerson: false,
+      operatorRequest: false,
+      fieldMention: "",
+      unknownItems: [],
+      unavailableItems: [],
+      categories: [],
+      anyEntity: false
+    };
+    const correction = CORRECTION_RE.test(norm);
+    const modeMentions = [];
+    const modeRe = /asporto|ritir\w*|domicilio|consegna/g;
+    let mm;
+    while ((mm = modeRe.exec(norm)) !== null) {
+      modeMentions.push(mm[0].startsWith("domicilio") || mm[0].startsWith("consegna") ? "domicilio" : "asporto");
+    }
+    const lastMode = modeMentions[modeMentions.length - 1] ?? null;
+    if (lastMode) {
+      out.mode = lastMode;
+      if (slots.mode && lastMode !== slots.mode)
+        out.modeChanged = true;
+    }
+    let work = work0;
+    const swapM = norm.match(/\bnon\s+(.+?)\s+ma\s+(.+)$/);
+    if (swapM && swapM[1] && swapM[2]) {
+      const xMatches = findVoiceMatches(` ${swapM[1]} `, menu.filter((m) => m.id !== TEGLIA_ID));
+      const yParsed = parseMenuItems(` ${voiceNorm(swapM[2]).replace(/[^a-z0-9]+/g, " ")} `, menu);
+      if (xMatches.length > 0 && yParsed.lines.length > 0) {
+        for (const xm of xMatches) {
+          if (slots.lines.some((l) => l.item.id === xm.item.id))
+            out.removedLabels.push(xm.item.name);
+        }
+        out.addedLines.push(...yParsed.lines);
+        const idx = norm.indexOf(swapM[0]);
+        if (idx >= 0)
+          work = blankSpans(work, [[idx + 1, idx + 1 + swapM[0].length]]);
+      }
+    }
+    const removeRe = /\b(?:togli|rimuovi|elimina|leva|cancella)\s+(?:la\s+|il\s+|le\s+|gli\s+|l\s+)?([a-z0-9 ]+?)(?=\s+e\s+|\s*,|\s*$)/g;
+    let rm;
+    while ((rm = removeRe.exec(norm)) !== null) {
+      const found = findVoiceMatches(` ${rm[1] ?? ""} `, menu.filter((m) => m.id !== TEGLIA_ID));
+      for (const f of found) {
+        if (slots.lines.some((l) => l.item.id === f.item.id))
+          out.removedLabels.push(f.item.name);
+      }
+      if (found.length > 0)
+        work = blankSpans(work, [[rm.index + 1, rm.index + 1 + rm[0].length]]);
+    }
+    const tegliaItem = menu.find((m) => m.id === TEGLIA_ID && m.available);
+    const pendingTeglia = slots.lines.find((l) => l.item.id === TEGLIA_ID && (l.impasto == null || (l.spicchi ?? []).length === 0));
+    const teg = parseTeglia(norm);
+    if (teg && tegliaItem) {
+      out.tegliaTouched = true;
+      out.addedLines.push({
+        item: tegliaItem,
+        qty: teg.qty,
+        note: "",
+        impasto: teg.impasto,
+        spicchi: teg.spicchi
+      });
+      work = blankSpans(work, teg.blankSpans.map(([a, b]) => [a + 1, b + 1]));
+    } else if (pendingTeglia || slots.pending === "spicchi" || slots.pending === "impasto") {
+      const imp = parseImpastoWord(norm);
+      const fl = parseFlavorsAlone(norm);
+      const baseItem = pendingTeglia?.item ?? tegliaItem;
+      if ((imp || fl.spicchi.length > 0) && baseItem) {
+        out.tegliaTouched = true;
+        out.addedLines.push({
+          item: baseItem,
+          qty: 0,
+          note: "",
+          impasto: imp,
+          spicchi: fl.spicchi
+        });
+        work = blankSpans(work, fl.blankSpans.map(([a, b]) => [a + 1, b + 1]));
+      }
+    }
+    const parsed = parseMenuItems(work, menu);
+    out.addedLines.push(...parsed.lines);
+    out.unavailableItems = parsed.unavailable;
+    out.unknownItems = parsed.unknown;
+    out.categories = parsed.categories;
+    if (correction) {
+      for (const l of out.addedLines) {
+        if (l.item.id !== TEGLIA_ID && slots.lines.some((s) => s.item.id === l.item.id)) {
+          l.setQty = true;
+        }
+      }
+    }
+    const addr = extractAddressPieces(raw);
+    out.addressPieces = addr.pieces;
+    out.addressFullBlock = addr.fullBlock;
+    out.name = extractName(raw, norm, {
+      pendingName: slots.pending === "name" || slots.correcting === "nome",
+      hasAddress: Boolean(addr.pieces.street || addr.pieces.number)
+    });
+    out.time = parsePickupTime(raw, {
+      atTimeStep: slots.pending === "time" || slots.correcting === "orario"
+    }) ?? "";
+    out.payment = parsePaymentMethod(raw) ?? "";
+    out.cashNote = parseCashNote(raw, slots.pending === "cashnote" || slots.correcting === "pagamento") ?? "";
+    out.phone = extractCallbackPhone(raw, slots.pending === "phone" || slots.correcting === "recapito") ?? "";
+    if (slots.pending === "allergens" || slots.pending === "allergen_detail") {
+      out.allergen = parseAllergenAnswer(raw);
+    } else if (/allerg|intolleran/.test(norm)) {
+      const ans = parseAllergenAnswer(raw);
+      if (ans.kind === "declared" || ans.kind === "uncertain" || ans.kind === "none")
+        out.allergen = ans;
+    }
+    out.yes = YES_RE.test(norm);
+    out.no = NO_RE.test(norm);
+    out.selfIdentity = SELF_RE.test(norm);
+    out.otherPerson = OTHER_PERSON_RE.test(norm);
+    out.operatorRequest = OPERATOR_RE.test(norm) || /\bprenot|tavolo\b/.test(norm) && out.addedLines.length === 0 && !out.mode;
+    if (slots.pending === "correct_what") {
+      if (/\bpiatti|ordinazione/.test(norm))
+        out.fieldMention = "piatti";
+      else if (/\bnome\b/.test(norm))
+        out.fieldMention = "nome";
+      else if (/\borario\b|\bora\b/.test(norm))
+        out.fieldMention = "orario";
+      else if (/\bindirizzo\b/.test(norm))
+        out.fieldMention = "indirizzo";
+      else if (/\bpagamento\b/.test(norm))
+        out.fieldMention = "pagamento";
+      else if (/\brecapito\b|richiamata|telefono/.test(norm))
+        out.fieldMention = "recapito";
+    }
+    out.anyEntity = Boolean(out.mode || out.addedLines.length > 0 || out.removedLabels.length > 0 || out.name || out.addressPieces.street || out.addressPieces.number || out.addressPieces.citofono || out.addressPieces.interno || out.time || out.payment || out.cashNote || out.phone || out.categories.length > 0 || out.allergen && out.allergen.kind !== "unknown" || out.done);
+    return out;
+  }
+  function settle(slots) {
+    if (!slots.upsellDone && slots.lines.some((l) => l.item.cat === "Bevande"))
+      slots.upsellDone = true;
+    if (slots.identity === "confirmed") {
+      if (!slots.phone)
+        slots.phone = PHONE_CALLER.phone;
+      if (slots.mode === "domicilio" && !slots.address) {
+        slots.address = { ...PHONE_CALLER.address };
+        slots.addressCitofonoAsked = true;
+      }
+    }
+  }
+  function nextStep(slots, menu) {
+    const tot = phoneTotal(slots.lines);
+    if (slots.draftResume)
+      return { kind: "draft_identity", text: "Mi dica «sì, sono io» se è la stessa persona della bozza, oppure «no, sono un'altra persona»." };
+    if (slots.allergenOutcome === "blocked" && !slots.staffOk) {
+      return { kind: "blocked_wait", text: "Sono ancora in attesa della verifica dello staff per gli allergeni: appena la verifica è registrata, proseguiamo." };
+    }
+    if (slots.correcting === "choosing") {
+      return { kind: "correct_what", text: "Cosa correggiamo: piatti, nome, orario, indirizzo, pagamento o recapito?" };
+    }
+    if (slots.correcting === "piatti") {
+      return { kind: "items", text: slots.lines.length > 0 ? "Mi dica cosa aggiungo o correggo; quando ha finito, dica «è tutto»." : "Mi dica cosa desidera ordinare." };
+    }
+    if (slots.correcting === "nome")
+      return { kind: "field_question", text: "A che nome registro l'ordine?" };
+    if (slots.correcting === "orario")
+      return { kind: "field_question", text: slots.mode === "domicilio" ? "Per che ora desidera la consegna?" : "Per che ora lo desidera?" };
+    if (slots.correcting === "indirizzo")
+      return { kind: "field_question", text: "Mi dica il nuovo indirizzo: via e numero civico, anche in una frase sola con citofono e interno." };
+    if (slots.correcting === "pagamento")
+      return { kind: "field_question", text: slots.mode === "domicilio" ? "Alla consegna paga in contanti o con carta?" : "Al ritiro paga in contanti o con carta?" };
+    if (slots.correcting === "recapito")
+      return { kind: "field_question", text: "A che numero la possiamo richiamare, se serve?" };
+    const teg = slots.lines.find((l) => l.item.id === TEGLIA_ID);
+    if (teg && teg.impasto == null) {
+      return { kind: "impasto", text: "La teglia la vuole con impasto alto o classico?" };
+    }
+    if (teg && (teg.spicchi ?? []).length === 0) {
+      return { kind: "spicchi", text: `Con quali spicchi compongo la teglia? A menu: ${TEGLIA_FLAVORS.join(", ")}.` };
+    }
+    if (!slots.mode)
+      return { kind: "mode", text: "Asporto o domicilio?" };
+    if (slots.lines.length === 0)
+      return { kind: "items", text: "Cosa desidera ordinare?" };
+    if (!slots.collectionClosed)
+      return { kind: "more", text: "Altro?" };
+    if (!slots.repeated) {
+      return {
+        kind: "repeat",
+        text: slots.mode === "domicilio" ? `Le ripeto l'ordinazione: ${phoneRecap(slots.lines)}. Totale piatti ${eur(tot)}, consegna esclusa: il costo te lo confermiamo noi.` : `Le ripeto l'ordinazione: ${phoneRecap(slots.lines)}. Totale ${eur(tot)}.`
+      };
+    }
+    if (!slots.repeatAccepted) {
+      return { kind: "repeat_check", text: "L'ordinazione è corretta, o desidera aggiungere o correggere qualcosa?" };
+    }
+    if (!slots.upsellDone) {
+      const coca = menu.find((m) => m.available && m.name.toLowerCase().includes("coca-cola"));
+      const birra = menu.find((m) => m.available && m.name.toLowerCase().includes("birra"));
+      const vino = menu.find((m) => {
+        const n = m.name.toLowerCase();
+        return m.available && n.includes("vino") && n.includes("75cl");
+      });
+      const offers = [];
+      for (const it of [coca, birra, vino])
+        if (it)
+          offers.push(`${it.name} — ${eur(it.price)}`);
+      return {
+        kind: "upsell",
+        text: offers.length > 0 ? `Desidera anche qualcosa da bere? Le propongo: ${offers.join(", ")}.` : "Desidera anche una Coca-Cola, una birra o una bottiglia di vino?"
+      };
+    }
+    if (!slots.name) {
+      return {
+        kind: "name",
+        text: slots.identity === "unknown" ? `Registro l'ordine a nome ${PHONE_CALLER.name}? Se è un'altra persona, mi dica il nome.` : "A che nome registro l'ordine?"
+      };
+    }
+    if (!slots.time) {
+      return {
+        kind: "time",
+        text: slots.mode === "domicilio" ? `Per che ora desidera la consegna, ${slots.name}?` : `Per che ora lo desidera, ${slots.name}? Il primo ritiro possibile è alle ${slots.proposedTime || firstPickupTime()}.`
+      };
+    }
+    if (slots.mode === "domicilio" && !slots.address) {
+      if (slots.identity === "unknown") {
+        return {
+          kind: "identity_address",
+          text: `Per la consegna: è lei ${PHONE_CALLER.name}? Le propongo l'indirizzo abituale, che le mostro mascherato per privacy: ${maskPhoneAddressText(composePhoneAddress(PHONE_CALLER.address))}. È quello?`
+        };
+      }
+      return { kind: "address", text: "Mi dica l'indirizzo di consegna: via e numero civico, anche in una frase sola con citofono e interno." };
+    }
+    if (slots.mode === "domicilio" && slots.address && !slots.addressConfirmed) {
+      if (!slots.address.street)
+        return { kind: "address", text: "Mi dica la via e il numero civico, anche in una frase sola." };
+      if (!slots.address.number)
+        return { kind: "address_piece", text: `E il numero civico in ${slots.address.street}?` };
+      if (!slots.addressCitofonoAsked)
+        return { kind: "address_piece", text: "C'è un nome sul citofono? Se non c'è, mi dica «nessuno»." };
+      return {
+        kind: "address_confirm",
+        text: `Le ripeto l'indirizzo: ${composePhoneAddress(slots.address)}. Consegniamo nella sua zona. Conferma che è corretto?`
+      };
+    }
+    if (!slots.payment) {
+      return { kind: "payment", text: slots.mode === "domicilio" ? "Alla consegna paga in contanti o con carta?" : "Al ritiro paga in contanti o con carta?" };
+    }
+    if (slots.payment === "Contanti" && !slots.cashNote) {
+      return { kind: "cashnote", text: "Ha una banconota da 50? Così prepariamo il resto: mi dica la banconota che userà, oppure «importo esatto»." };
+    }
+    if (!slots.phone) {
+      return { kind: "phone", text: "A che numero la possiamo richiamare, se serve? Mi dica pure il numero di telefono." };
+    }
+    if (slots.allergenOutcome === "") {
+      return { kind: "allergens", text: "Prima di confermare: ha allergie o intolleranze da segnalare?" };
+    }
+    return { kind: "summary", text: summaryText(slots) };
+  }
+  function summaryText(slots) {
+    const tot = phoneTotal(slots.lines);
+    const pay = payLabel(slots.payment, slots.mode, slots.cashNote);
+    return slots.mode === "domicilio" ? `Riepilogo: ${phoneRecap(slots.lines)}. Totale piatti ${eur(tot)}, consegna esclusa: il costo te lo confermiamo noi. Consegna a domicilio a nome ${slots.name}, indirizzo ${slots.address ? composePhoneAddress(slots.address) : ""}, alle ${slots.time}. Pagamento: ${pay}. Numero di richiamata: ${slots.phone}. Conferma l'ordine?` : `Riepilogo: ${phoneRecap(slots.lines)}. Totale ${eur(tot)}. Ritiro a nome ${slots.name} alle ${slots.time}. Pagamento: ${pay}. Numero di richiamata: ${slots.phone}. Conferma l'ordine?`;
+  }
+  var PENDING_BY_STEP = {
+    blocked_wait: "allergens",
+    impasto: "impasto",
+    spicchi: "spicchi",
+    mode: "mode",
+    items: "items",
+    more: "items",
+    repeat: "repeat",
+    repeat_check: "repeat",
+    upsell: "upsell",
+    name: "name",
+    time: "time",
+    identity_address: "identity_address",
+    address: "address",
+    address_piece: "address_piece",
+    address_confirm: "address_confirm",
+    payment: "payment",
+    cashnote: "cashnote",
+    phone: "phone",
+    allergens: "allergens",
+    summary: "confirm",
+    correct_what: "correct_what",
+    field_question: "correct_what",
+    draft_identity: "draft_identity"
+  };
+  function resolveAllergen(slots, label) {
+    const cross = allergenCrossing(label, slots.lines);
+    slots.declaredAllergen = label;
+    if (cross.length > 0) {
+      slots.allergenOutcome = "blocked";
+      return `Un attimo, verifico un'informazione importante con la cucina: l'allergia dichiarata (${label}) riguarda ${cross.join(", ")} tra i piatti ordinati. Finché lo staff non registra la verifica, non posso confermare l'ordine.`;
+    }
+    slots.allergenOutcome = "declared_ok";
+    return "";
+  }
+  function advancePhone(slots, rawText, menu) {
+    const text = rawText.trim();
+    if (!text || slots.closed)
+      return { reply: "", effect: "none" };
+    const norm = voiceNorm(text);
+    const pendingBefore = slots.pending;
+    const wasBlocked = slots.allergenOutcome === "blocked" && !slots.staffOk;
+    const it = interpret(text, slots, menu);
+    const echoes = [];
+    const addedSpeech = [];
+    let prefixEcho = "";
+    let overrideReply = "";
+    let resolved = it.anyEntity;
+    if (slots.draftResume) {
+      const d = slots.draftResume;
+      if (it.otherPerson || it.no && !it.selfIdentity) {
+        slots.lines = d.lines.map((l) => ({ ...l }));
+        slots.mode = d.mode;
+        slots.name = "";
+        slots.time = "";
+        slots.payment = "";
+        slots.cashNote = "";
+        slots.phone = "";
+        slots.address = null;
+        slots.addressConfirmed = false;
+        slots.addressCitofonoAsked = false;
+        slots.zoneChecked = false;
+        slots.allergenOutcome = "";
+        slots.declaredAllergen = "";
+        slots.staffOk = false;
+        slots.collectionClosed = false;
+        slots.repeated = false;
+        slots.repeatAccepted = false;
+        slots.upsellDone = false;
+        slots.draftResume = null;
+        const kept = slots.lines.length > 0 ? phoneRecap(slots.lines) : "nessun piatto ancora registrato";
+        slots.pending = "items";
+        return {
+          reply: `Va bene: ho azzerato nome, indirizzo e recapito della bozza, senza rileggerli. I piatti restano: ${kept}. Desidera aggiungere altro? Se ha finito, dica «è tutto».`,
+          effect: "none"
+        };
+      }
+      if (it.selfIdentity || it.yes) {
+        slots.lines = d.lines.map((l) => ({ ...l }));
+        slots.mode = d.mode;
+        slots.address = d.address ? { ...d.address } : null;
+        slots.addressCitofonoAsked = Boolean(d.address);
+        slots.addressConfirmed = false;
+        slots.name = d.name;
+        slots.time = d.time;
+        slots.payment = d.payment;
+        slots.cashNote = d.cashNote;
+        slots.phone = d.phone;
+        slots.draftResume = null;
+        prefixEcho = "Perfetto: proseguo con i dati salvati, senza rileggerli.";
+        resolved = true;
+      } else {
+        slots.pending = "draft_identity";
+        return {
+          reply: "Mi dica «sì, sono io» se è la stessa persona della bozza, oppure «no, sono un'altra persona».",
+          effect: "none"
+        };
+      }
+    }
+    if (it.operatorRequest) {
+      slots.closed = true;
+      return {
+        reply: "Capisco: la passo a un operatore (simulato). La chiamata si chiude qui e nessun ordine viene creato.",
+        effect: "close_handoff"
+      };
+    }
+    const prevMode = slots.mode;
+    if (it.mode) {
+      if (prevMode !== it.mode) {
+        echoes.push(`${it.mode === "domicilio" ? "Domicilio" : "Asporto"}, perfetto.`);
+      }
+      slots.mode = it.mode;
+      resolved = true;
+    }
+    for (const label of it.removedLabels) {
+      slots.lines = slots.lines.filter((l) => l.item.name !== label);
+      echoes.push(`Tolgo: ${label}.`);
+      resolved = true;
+    }
+    for (const l of it.addedLines) {
+      if (l.item.id === TEGLIA_ID && l.qty === 0) {
+        const target = slots.lines.find((x) => x.item.id === TEGLIA_ID && (x.impasto == null || (x.spicchi ?? []).length === 0));
+        if (target) {
+          if (l.impasto && target.impasto == null) {
+            target.impasto = l.impasto;
+            echoes.push(`Impasto ${l.impasto}, perfetto.`);
+          }
+          if (l.spicchi && l.spicchi.length > 0) {
+            target.spicchi = [...target.spicchi ?? [], ...l.spicchi];
+            echoes.push(`Spicchi: ${spicchiText(target.spicchi)}.`);
+          }
+          resolved = true;
+        }
+        continue;
+      }
+      const setQty = l.setQty === true;
+      if (l.item.id === TEGLIA_ID) {
+        const existingT = slots.lines.find((x) => x.item.id === TEGLIA_ID && x.impasto === l.impasto && JSON.stringify(x.spicchi ?? []) === JSON.stringify(l.spicchi ?? []));
+        if (existingT)
+          existingT.qty += l.qty;
+        else
+          slots.lines.push({ ...l });
+      } else {
+        const existing = slots.lines.find((x) => x.item.id === l.item.id);
+        if (existing) {
+          existing.qty = setQty ? l.qty : existing.qty + l.qty;
+          if (!existing.note && l.note)
+            existing.note = l.note;
+        } else {
+          slots.lines.push({ ...l });
+        }
+      }
+      addedSpeech.push(phoneLineSpeech(l));
+      resolved = true;
+    }
+    if (addedSpeech.length > 0) {
+      if (slots.repeated)
+        slots.repeatAccepted = true;
+      if (pendingBefore === "upsell")
+        slots.upsellDone = true;
+    }
+    if (it.unavailableItems.length > 0)
+      resolved = true;
+    if (it.done && slots.lines.length > 0) {
+      if (slots.correcting === "piatti")
+        slots.correcting = "";
+      else if (!slots.collectionClosed)
+        slots.collectionClosed = true;
+      resolved = true;
+    }
+    if (pendingBefore === "repeat") {
+      if (it.yes || it.done)
+        slots.repeatAccepted = true;
+      else if (addedSpeech.length > 0 || it.removedLabels.length > 0)
+        slots.repeatAccepted = true;
+      else if (/\bcorregg|sbagliat/.test(norm))
+        slots.correcting = "choosing";
+      if (slots.repeatAccepted || slots.correcting)
+        resolved = true;
+    }
+    if (pendingBefore === "upsell" && !slots.upsellDone) {
+      if (it.no || it.done) {
+        slots.upsellDone = true;
+        resolved = true;
+      } else if (it.yes && addedSpeech.length === 0) {
+        overrideReply = "Quale preferisce: Coca-Cola 33cl, Birra 33cl o la bottiglia di Vino della casa 75cl?";
+        resolved = true;
+      } else if (it.anyEntity && it.categories.length === 0) {
+        slots.upsellDone = true;
+      }
+    }
+    if (pendingBefore === "name" && slots.identity === "unknown") {
+      if (it.otherPerson) {
+        slots.identity = "other";
+        resolved = true;
+      } else if (it.selfIdentity || it.yes && !it.name) {
+        slots.name = PHONE_CALLER.name;
+        slots.identity = "confirmed";
+        resolved = true;
+      }
+    }
+    if (it.name && (!slots.name || slots.correcting === "nome")) {
+      slots.name = it.name;
+      if (slots.identity === "unknown") {
+        slots.identity = voiceNorm(it.name) === voiceNorm(PHONE_CALLER.name) ? "confirmed" : "other";
+      }
+      resolved = true;
+    }
+    if (pendingBefore === "identity_address") {
+      if (it.otherPerson) {
+        slots.identity = "other";
+        resolved = true;
+      } else if (it.selfIdentity || it.yes) {
+        slots.identity = "confirmed";
+        resolved = true;
+      }
+    }
+    if (slots.mode === "domicilio" && slots.address?.street && slots.address?.number && !slots.addressCitofonoAsked && (pendingBefore === "address_piece" || slots.correcting === "indirizzo")) {
+      if (/nessun|niente|non c/.test(norm)) {
+        slots.address.citofono = "";
+        slots.addressCitofonoAsked = true;
+        resolved = true;
+      } else if (!it.anyEntity) {
+        slots.address.citofono = text.trim().replace(/[\s.!?]+$/, "").replace(/^citofono\s+/i, "");
+        slots.addressCitofonoAsked = true;
+        resolved = true;
+      }
+    }
+    if (slots.mode === "domicilio" && slots.address?.street && !slots.address.number && (pendingBefore === "address_piece" || slots.correcting === "indirizzo")) {
+      const bare = text.trim().replace(/[\s.!?]+$/, "").match(/^(?:(?:il\s+)?civico\s+(?:e\s+|è\s+)?)?(\d{1,4}\s*[A-Za-z]?)$/i);
+      if (bare && bare[1] && !it.addressPieces.number) {
+        slots.address.number = bare[1].replace(/\s+/g, "");
+        resolved = true;
+      }
+    }
+    const pieces = it.addressPieces;
+    const piecesApplied = Boolean(pieces.street || pieces.number || pieces.citofono || pieces.interno);
+    if (piecesApplied) {
+      const hadPartial = Boolean(slots.address && (slots.address.street || slots.address.number));
+      const cur = slots.address ?? { street: "", number: "", citofono: "", interno: "" };
+      if (pieces.street)
+        cur.street = pieces.street;
+      if (pieces.number)
+        cur.number = pieces.number;
+      if (pieces.citofono) {
+        cur.citofono = pieces.citofono;
+        slots.addressCitofonoAsked = true;
+      }
+      if (pieces.interno)
+        cur.interno = pieces.interno;
+      slots.address = cur;
+      if (it.addressFullBlock)
+        slots.addressCitofonoAsked = true;
+      else if (pieces.street && pieces.number && !hadPartial)
+        slots.addressCitofonoAsked = true;
+      slots.addressConfirmed = false;
+      resolved = true;
+    }
+    if (pendingBefore === "address_confirm" && slots.address && !piecesApplied) {
+      if (it.yes) {
+        slots.addressConfirmed = true;
+        resolved = true;
+      } else if (it.no) {
+        slots.address = null;
+        slots.addressConfirmed = false;
+        slots.addressCitofonoAsked = false;
+        slots.zoneChecked = false;
+        resolved = true;
+      }
+    }
+    if (slots.mode === "domicilio" && slots.address?.street && slots.address?.number && slots.addressCitofonoAsked && !slots.zoneChecked) {
+      slots.zoneChecked = true;
+      const outLoc = addressOutOfZone(composePhoneAddress(slots.address)) ?? (piecesApplied ? addressOutOfZone(text) : null);
+      if (outLoc) {
+        slots.closed = true;
+        const locLabel = outLoc.charAt(0).toUpperCase() + outLoc.slice(1);
+        return {
+          reply: `Mi dispiace: ${locLabel} è fuori dalla zona di consegna dichiarata per questa demo — consegniamo solo a Quartu Sant'Elena. La passo a un operatore (simulato) per le alternative: la chiamata si chiude qui e nessun ordine viene creato.`,
+          effect: "close_out_of_zone"
+        };
+      }
+    }
+    if (it.time) {
+      slots.time = it.time;
+      resolved = true;
+    } else if (pendingBefore === "time" && slots.mode === "asporto" && slots.proposedTime && it.yes) {
+      slots.time = slots.proposedTime;
+      resolved = true;
+    }
+    if (it.payment) {
+      slots.payment = it.payment;
+      if (it.payment === "Carta")
+        slots.cashNote = "";
+      resolved = true;
+    }
+    if (it.cashNote) {
+      slots.cashNote = it.cashNote;
+      if (!slots.payment)
+        slots.payment = "Contanti";
+      resolved = true;
+    }
+    if (it.phone) {
+      slots.phone = it.phone;
+      resolved = true;
+    }
+    const allergenStepContext = pendingBefore === "allergens" || pendingBefore === "allergen_detail" || pendingBefore === "confirm";
+    if (it.allergen) {
+      if (it.allergen.kind === "none") {
+        slots.allergenOutcome = "none";
+        slots.declaredAllergen = "";
+        resolved = true;
+      } else if (it.allergen.kind === "declared") {
+        if (allergenStepContext || slots.allergenOutcome !== "") {
+          overrideReply = resolveAllergen(slots, it.allergen.label) || overrideReply;
+        } else {
+          slots.allergenMention = it.allergen.label;
+        }
+        resolved = true;
+      } else if (it.allergen.kind === "uncertain") {
+        if (allergenStepContext || slots.allergenOutcome !== "") {
+          slots.allergenOutcome = "blocked";
+          slots.declaredAllergen = "risposta incerta alla domanda allergeni";
+          overrideReply = "Un attimo, verifico un'informazione importante con la cucina: finché lo staff non registra la verifica, non posso confermare l'ordine.";
+        } else {
+          slots.allergenMentionUncertain = true;
+        }
+        resolved = true;
+      } else if (it.allergen.kind === "ask_detail" && allergenStepContext) {
+        overrideReply = "Quale allergia o intolleranza devo segnalare alla cucina? Mi dica ad esempio «glutine», «latte» oppure «arachidi».";
+        resolved = true;
+      }
+    }
+    if (pendingBefore === "confirm" && !it.yes) {
+      if (it.fieldMention)
+        slots.correcting = it.fieldMention;
+      else if (it.anyEntity)
+        slots.correcting = "";
+      else if (it.no)
+        slots.correcting = "choosing";
+      if (slots.correcting)
+        resolved = true;
+    }
+    if (slots.correcting === "choosing" && it.fieldMention) {
+      slots.correcting = it.fieldMention;
+      resolved = true;
+    } else if (slots.correcting === "nome" && it.name)
+      slots.correcting = "";
+    else if (slots.correcting === "orario" && it.time)
+      slots.correcting = "";
+    else if (slots.correcting === "pagamento" && it.payment)
+      slots.correcting = "";
+    else if (slots.correcting === "recapito" && it.phone)
+      slots.correcting = "";
+    else if (slots.correcting === "indirizzo" && piecesApplied)
+      slots.correcting = "";
+    if (pendingBefore === "confirm" && it.yes && !slots.correcting) {
+      const complete = slots.lines.length > 0 && slots.mode !== null && slots.name !== "" && slots.time !== "" && slots.payment !== "" && slots.phone !== "" && slots.allergenOutcome !== "" && !(slots.allergenOutcome === "blocked" && !slots.staffOk) && (slots.mode !== "domicilio" || slots.address !== null && slots.addressConfirmed);
+      if (complete) {
+        slots.closed = true;
+        return { reply: "", effect: "create_order" };
+      }
+    }
+    const topic = pendingBefore;
+    if (!resolved) {
+      if (slots.failTopic === topic)
+        slots.failCount++;
+      else {
+        slots.failTopic = topic;
+        slots.failCount = 1;
+      }
+    } else {
+      slots.failTopic = "";
+      slots.failCount = 0;
+    }
+    if (slots.mode === "asporto" && !slots.time && !slots.proposedTime) {
+      slots.proposedTime = firstPickupTime();
+    }
+    settle(slots);
+    let step = nextStep(slots, menu);
+    if (step.kind === "allergens" && (slots.allergenMention || slots.allergenMentionUncertain)) {
+      if (slots.allergenMentionUncertain) {
+        slots.allergenOutcome = "blocked";
+        slots.declaredAllergen = "risposta incerta alla domanda allergeni";
+        overrideReply = "Un attimo, verifico un'informazione importante con la cucina: finché lo staff non registra la verifica, non posso confermare l'ordine.";
+      } else {
+        overrideReply = resolveAllergen(slots, slots.allergenMention) || overrideReply;
+      }
+      slots.allergenMention = "";
+      slots.allergenMentionUncertain = false;
+      step = nextStep(slots, menu);
+    }
+    if (step.kind === "repeat")
+      slots.repeated = true;
+    if (wasBlocked && slots.allergenOutcome === "blocked" && !slots.staffOk)
+      overrideReply = "";
+    let reply;
+    if (overrideReply) {
+      reply = overrideReply;
+    } else if (step.kind === "repeat" || step.kind === "summary" || step.kind === "address_confirm" || step.kind === "identity_address" || step.kind === "blocked_wait" || step.kind === "draft_identity") {
+      reply = prefixEcho ? `${prefixEcho} ${step.text}` : step.text;
+    } else {
+      const parts = [];
+      if (prefixEcho)
+        parts.push(prefixEcho);
+      parts.push(...echoes);
+      if (addedSpeech.length > 0)
+        parts.push(`Perfetto: ${addedSpeech.join("; ")}.`);
+      if (it.unavailableItems.length > 0)
+        parts.push(`Non disponibile nel menu: ${it.unavailableItems.join(", ")}.`);
+      const catAsk = it.categories.length > 0 && addedSpeech.length === 0 && (step.kind === "items" || step.kind === "more" || step.kind === "upsell") ? categoryQuestion(it.categories[0] ?? "", menu) : "";
+      if (catAsk) {
+        parts.push(catAsk);
+      } else {
+        if (it.unknownItems.length > 0 && addedSpeech.length === 0 && slots.lines.length === 0 && (step.kind === "items" || step.kind === "more")) {
+          parts.push(`Non ho a menu: ${it.unknownItems.join(", ")}.`);
+        }
+        parts.push(step.text);
+      }
+      reply = parts.join(" ");
+    }
+    if (!resolved && slots.failCount >= 2 && !slots.operatorOffered && step.kind !== "blocked_wait") {
+      slots.operatorOffered = true;
+      reply += " Se preferisce, posso passarla a un operatore (simulato): mi dica «operatore», oppure riprovi a dirmelo in altro modo.";
+    }
+    slots.pending = PENDING_BY_STEP[step.kind];
+    return { reply, effect: "none" };
+  }
+  function phoneStaffVerified(slots, menu) {
+    slots.staffOk = true;
+    settle(slots);
+    const step = nextStep(slots, menu);
+    if (step.kind === "repeat")
+      slots.repeated = true;
+    slots.pending = PENDING_BY_STEP[step.kind];
+    return `Verifica dello staff registrata: possiamo proseguire. ${step.text}`;
+  }
+  function buildPhoneOrder(slots) {
+    const total = phoneTotal(slots.lines);
+    const isDom = slots.mode === "domicilio";
+    const payText = payLabel(slots.payment, slots.mode, slots.cashNote);
+    const addr = slots.address ? composePhoneAddress(slots.address) : "";
+    const banknote = slots.payment === "Contanti" ? Number(/banconota da (\d+) €/.exec(slots.cashNote)?.[1] ?? NaN) : NaN;
+    const cashChange = !isDom && Number.isFinite(banknote) && banknote > total ? `
+Resto da preparare: ${eur(banknote - total)} (banconota da ${banknote} €)` : "";
+    const alcoholLine = isDom && slots.lines.some((l) => /birra|vino/i.test(l.item.name)) ? `
+Verifica età alla consegna (bevande alcoliche nell'ordine)` : "";
+    const allergen = allergenTicketLine(slots);
+    const note = isDom ? `Consegna: ore ${slots.time}
+Indirizzo: ${addr}
+Recapito: ${slots.phone}
+Pagamento: ${payText}
+Da incassare: ${eur(total)} (solo piatti — consegna esclusa, costo da confermare dal locale)
+${allergen}${alcoholLine}` : `Ritiro: ${slots.name} · ore ${slots.time}
+Recapito: ${slots.phone}
+Pagamento: ${payText}
+Da incassare: ${eur(total)}${cashChange}
+${allergen}${alcoholLine}`;
+    const items = slots.lines.map((l) => ({
+      menuId: l.item.id,
+      name: l.item.id === TEGLIA_ID ? `Teglia farcita (impasto ${l.impasto ?? "—"})` : l.item.name,
+      price: l.item.price,
+      qty: l.qty,
+      note: l.item.id === TEGLIA_ID ? `Spicchi: ${spicchiText(l.spicchi ?? [])}${l.note ? ` · ${l.note}` : ""}` : l.note
+    }));
+    const summaryLine = slots.lines.map((l) => `${l.qty} × ${l.item.name}`).join(", ");
+    return {
+      channel: isDom ? "domicilio" : "asporto",
+      customer: slots.name,
+      items,
+      note,
+      promisedTime: slots.time,
+      total,
+      closingText: isDom ? `Grazie ${slots.name}, l'ordine è in preparazione: lo consegniamo in ${addr} alle ${slots.time}. Arrivederci!` : `Grazie ${slots.name}, l'ordine è in preparazione: la aspettiamo alle ${slots.time}. Arrivederci!`,
+      sysText: isDom ? "Chiamata chiusa: ordine a domicilio creato e inviato in Cucina (KDS)." : "Chiamata chiusa: ordine asporto creato e inviato in Cucina (KDS).",
+      logText: isDom ? `Telefonata (simulata): ordine a domicilio confermato per ${slots.name}, consegna ore ${slots.time} in ${addr}, pagamento ${payText}, recapito ${slots.phone} — ${summaryLine} · totale piatti ${eur(total)} (consegna esclusa)` : `Telefonata (simulata): ordine asporto confermato per ${slots.name}, ritiro ore ${slots.time}, pagamento ${payText}, recapito ${slots.phone} — ${summaryLine} · ${eur(total)}`,
+      toastText: isDom ? `Ordine da telefonata (simulata) inviato in cucina: ${summaryLine} · totale piatti ${eur(total)} (consegna esclusa) — consegna a ${slots.name}, ${addr}, ore ${slots.time}, pagamento ${payText}.` : `Ordine da telefonata (simulata) inviato in cucina: ${summaryLine} · ${eur(total)} — ritiro ${slots.name} ore ${slots.time}, pagamento ${payText}.`
+    };
+  }
+  function phoneResultTranscript(r) {
+    const raw = r;
+    if (typeof raw.transcript === "string")
+      return raw.transcript;
+    const alt = raw[0];
+    return alt && typeof alt.transcript === "string" ? alt.transcript : "";
+  }
+  var PHONE_SILENCE_MS = 8000;
+  var PHONE_TTS_START_TIMEOUT_MS = 1500;
+  var PHONE_REC_STALL_MS = 12000;
+  var PHONE_REC_START_TIMEOUT_MS = 3000;
+  var PHONE_DEDUPE_MS = 2000;
+  var PHONE_POST_TTS_LISTEN_MS = 5000;
+  var PHONE_POST_TTS_FAILURES = 3;
+  var PHONE_POST_TTS_PRODUCTIVE_MS = 12000;
+  var PHONE_EMPTY_CLOSE_MS = 800;
+  var PHONE_SCREEN_ONLY_NOTICE = "Voce di RAGNO disattivata in questa prova: ti rispondo a schermo così l'ascolto resta attivo.";
+  var defaultTimers = {
+    now: () => Date.now(),
+    setTimeout: (fn, ms) => setTimeout(fn, ms),
+    clearTimeout: (h) => clearTimeout(h),
+    setInterval: (fn, ms) => setInterval(fn, ms),
+    clearInterval: (h) => clearInterval(h)
+  };
+
+  class PhoneCallController {
+    slots = createPhoneSlots();
+    menu = [];
+    deps;
+    events;
+    handlers;
+    timers;
+    guard = createListenGuard();
+    rec = null;
+    gen = 0;
+    callActive = false;
+    wantListen = false;
+    dead = false;
+    speakingNow = false;
+    sessionInterim = "";
+    sessionFinal = "";
+    startPendingAt = 0;
+    lastTextKey = "";
+    lastTextAt = -1e8;
+    lastRecEventAt = 0;
+    restartTimer = null;
+    restartBackoffMs = 200;
+    silenceTimer = null;
+    watchdogTimer = null;
+    tts = null;
+    errCount = 0;
+    screenOnly = false;
+    micDropped = false;
+    micBlocked = false;
+    micStatusValue = { state: "ended", mic: "off" };
+    callStartedAt = 0;
+    postTtsWatch = null;
+    startAttempts = 0;
+    unproductiveSince = 0;
+    sessionCycledSinceReply = false;
+    constructor(deps, events, handlers) {
+      this.deps = deps;
+      this.events = events;
+      this.handlers = handlers;
+      this.timers = deps.timers ?? defaultTimers;
+    }
+    get active() {
+      return this.callActive;
+    }
+    get listening() {
+      return this.guard.recAlive;
+    }
+    get speaking() {
+      return this.speakingNow;
+    }
+    get isDead() {
+      return this.dead;
+    }
+    get isScreenOnly() {
+      return this.screenOnly;
+    }
+    get micStatus() {
+      return this.micStatusValue;
+    }
+    computeMicStatus() {
+      if (this.speakingNow)
+        return { state: "speaking", mic: "off" };
+      if (!this.callActive)
+        return { state: "ended", mic: "off" };
+      if (this.micBlocked || this.dead)
+        return { state: "unavailable", mic: "off" };
+      const mic = this.guard.recAlive ? "listening" : this.micDropped ? "restarting" : "starting";
+      if (this.screenOnly)
+        return { state: "screen", mic };
+      if (mic === "listening")
+        return { state: "listening", mic };
+      return { state: mic, mic };
+    }
+    emitMicState() {
+      const next = this.computeMicStatus();
+      if (next.state === this.micStatusValue.state && next.mic === this.micStatusValue.mic)
+        return;
+      this.micStatusValue = next;
+      this.events.onMicStateChange?.(next);
+    }
+    begin(slots, menu, firstText) {
+      this.teardown();
+      this.slots = slots;
+      this.menu = menu;
+      this.guard = createListenGuard();
+      this.guard.wantListen = true;
+      this.dead = false;
+      this.errCount = 0;
+      this.callActive = true;
+      this.wantListen = true;
+      this.lastTextKey = "";
+      this.lastTextAt = -1e8;
+      this.screenOnly = false;
+      this.micDropped = false;
+      this.micBlocked = false;
+      this.micStatusValue = { state: "ended", mic: "off" };
+      this.events.onScreenOnlyChange?.(false);
+      this.callStartedAt = this.timers.now();
+      this.startAttempts = 0;
+      this.unproductiveSince = 0;
+      this.sessionCycledSinceReply = false;
+      this.clearPostTtsWatch();
+      this.watchdogTimer = this.timers.setInterval(() => this.watchdogTick(), 1000);
+      this.logEvent("inizio", "Chiamata avviata", "");
+      this.say(firstText);
+    }
+    end() {
+      this.callActive = false;
+      this.wantListen = false;
+      this.guard.wantListen = false;
+      this.teardown();
+      if (this.deps.synthesis) {
+        try {
+          this.deps.synthesis.cancel();
+        } catch {}
+      }
+      this.setSpeaking(false);
+      this.emitMicState();
+    }
+    dispose() {
+      this.end();
+    }
+    resumeListening() {
+      if (!this.callActive || this.speakingNow || this.guard.recAlive)
+        return;
+      this.wantListen = true;
+      this.guard = createListenGuard();
+      this.guard.wantListen = true;
+      this.dead = false;
+      this.errCount = 0;
+      this.micBlocked = false;
+      this.micDropped = false;
+      this.events.onVoiceError("");
+      this.logEvent("riavvio-ascolto", "Riavvio ascolto", "dal pulsante della conversazione");
+      this.startRecognition();
+    }
+    say(text) {
+      if (!text)
+        return;
+      this.events.onAssistantText(text);
+      if (this.screenOnly) {
+        this.logEvent("risposta-schermo", "Risposta a schermo (voce disattivata)", "");
+        this.ensureListening();
+        this.emitMicState();
+        return;
+      }
+      this.speakRaw(text);
+    }
+    sysSay(text) {
+      this.events.onSystemText(text);
+    }
+    logEvent(kind, label, detail) {
+      this.events.onLogEvent?.({
+        atMs: Math.max(0, this.timers.now() - this.callStartedAt),
+        kind,
+        label,
+        detail
+      });
+    }
+    ensureListening() {
+      if (!this.callActive || !this.wantListen || this.dead || this.speakingNow)
+        return;
+      if (this.guard.recAlive || this.startPendingAt > 0)
+        return;
+      this.clearRestartTimer();
+      this.startRecognition();
+    }
+    clearPostTtsWatch() {
+      if (this.postTtsWatch) {
+        this.timers.clearTimeout(this.postTtsWatch.timer);
+        this.postTtsWatch = null;
+      }
+    }
+    armPostTtsWatch() {
+      this.clearPostTtsWatch();
+      if (!this.callActive || !this.wantListen || this.dead || this.screenOnly)
+        return;
+      if (this.unproductiveSince === 0)
+        this.unproductiveSince = this.timers.now();
+      this.sessionCycledSinceReply = false;
+      const watch = {
+        endedAt: this.timers.now(),
+        failures: 0,
+        timer: null
+      };
+      watch.timer = this.timers.setTimeout(() => this.postTtsWatchFired(watch), PHONE_POST_TTS_LISTEN_MS);
+      this.postTtsWatch = watch;
+    }
+    postTtsWatchFired(watch) {
+      if (this.postTtsWatch !== watch)
+        return;
+      if (!this.callActive || !this.wantListen || this.dead || this.screenOnly) {
+        this.postTtsWatch = null;
+        return;
+      }
+      if (this.unproductiveSince === 0) {
+        this.postTtsWatch = null;
+        return;
+      }
+      if (this.speakingNow) {
+        this.postTtsWatch = null;
+        return;
+      }
+      const now = this.timers.now();
+      if (!this.guard.recAlive) {
+        this.postTtsWatch = null;
+        this.triggerScreenFallback(`nessun avvio ascolto confermato entro ${PHONE_POST_TTS_LISTEN_MS / 1000} s dalla fine della sintesi`);
+        return;
+      }
+      const remaining = this.unproductiveSince + PHONE_POST_TTS_PRODUCTIVE_MS - now;
+      if (remaining <= 0) {
+        this.postTtsWatch = null;
+        this.triggerScreenFallback("ascolto avviato (onstart) ma sessione muta dopo la risposta: nessun parlato, nessun evento, nessun ciclo di sessione");
+        return;
+      }
+      watch.timer = this.timers.setTimeout(() => this.postTtsWatchFired(watch), remaining);
+    }
+    notePostTtsFailure(what) {
+      const watch = this.postTtsWatch;
+      if (!watch || this.screenOnly)
+        return;
+      watch.failures += 1;
+      if (watch.failures >= PHONE_POST_TTS_FAILURES) {
+        this.triggerScreenFallback(`errori ripetuti dopo la sintesi (${what})`);
+      }
+    }
+    triggerScreenFallback(reason) {
+      if (this.screenOnly || !this.callActive)
+        return;
+      this.screenOnly = true;
+      this.unproductiveSince = 0;
+      this.clearPostTtsWatch();
+      this.restartBackoffMs = 200;
+      this.logEvent("fallback-schermo", "Fallback automatico a schermo", reason);
+      this.events.onScreenOnlyChange?.(true);
+      this.events.onSystemText(PHONE_SCREEN_ONLY_NOTICE);
+      this.emitMicState();
+      this.ensureListening();
+    }
+    teardown() {
+      this.clearPostTtsWatch();
+      this.stopRecognition();
+      this.cancelTtsWatch();
+      if (this.watchdogTimer != null) {
+        this.timers.clearInterval(this.watchdogTimer);
+        this.watchdogTimer = null;
+      }
+    }
+    closeSession() {
+      this.callActive = false;
+      this.wantListen = false;
+      this.guard.wantListen = false;
+      this.clearPostTtsWatch();
+      this.stopRecognition();
+      if (this.watchdogTimer != null) {
+        this.timers.clearInterval(this.watchdogTimer);
+        this.watchdogTimer = null;
+      }
+      this.emitMicState();
+    }
+    setSpeaking(v) {
+      if (this.speakingNow === v)
+        return;
+      this.speakingNow = v;
+      this.events.onSpeakingChange(v);
+      this.emitMicState();
+    }
+    clearRestartTimer() {
+      if (this.restartTimer != null) {
+        this.timers.clearTimeout(this.restartTimer);
+        this.restartTimer = null;
+      }
+    }
+    scheduleRestart() {
+      this.clearRestartTimer();
+      const delay = this.restartBackoffMs;
+      this.restartBackoffMs = Math.min(2000, this.restartBackoffMs * 2);
+      this.restartTimer = this.timers.setTimeout(() => {
+        this.restartTimer = null;
+        this.startRecognition();
+      }, delay);
+    }
+    clearSilenceTimer() {
+      if (this.silenceTimer != null) {
+        this.timers.clearTimeout(this.silenceTimer);
+        this.silenceTimer = null;
+      }
+    }
+    stopRecognition() {
+      this.gen += 1;
+      this.clearRestartTimer();
+      this.clearSilenceTimer();
+      this.guard.recAlive = false;
+      this.startPendingAt = 0;
+      try {
+        this.rec?.stop();
+      } catch {}
+      this.events.onListeningChange(false);
+    }
+    cancelTtsWatch() {
+      if (this.tts && !this.tts.done) {
+        this.tts.done = true;
+        if (this.tts.poll != null)
+          this.timers.clearInterval(this.tts.poll);
+      }
+      this.tts = null;
+    }
+    afterSpeak() {
+      if (this.callActive && this.wantListen && !this.dead)
+        this.startRecognition();
+    }
+    speakRaw(text) {
+      const syn = this.deps.synthesis;
+      const mk = this.deps.createUtterance;
+      if (!syn || !mk) {
+        this.afterSpeak();
+        return;
+      }
+      try {
+        if (syn.speaking || syn.pending) {
+          try {
+            syn.cancel();
+          } catch {}
+        }
+        const u = mk(text);
+        u.lang = "it-IT";
+        const voice = syn.getVoices().find((v) => (v.lang ?? "").toLowerCase().startsWith("it"));
+        if (voice)
+          u.voice = voice;
+        this.micDropped = false;
+        this.setSpeaking(true);
+        listenSpeakStart(this.guard);
+        this.stopRecognition();
+        const watch = {
+          text,
+          calledAt: this.timers.now(),
+          startedAt: 0,
+          done: false,
+          poll: null
+        };
+        this.tts = watch;
+        this.logEvent("sintesi-inizio", "Inizio sintesi vocale", `${text.length} caratteri`);
+        const finish = (how) => {
+          if (watch.done)
+            return;
+          watch.done = true;
+          if (watch.poll != null)
+            this.timers.clearInterval(watch.poll);
+          if (this.tts === watch)
+            this.tts = null;
+          this.setSpeaking(false);
+          listenSpeakEnd(this.guard, this.timers.now());
+          this.logEvent("sintesi-fine", "Fine sintesi vocale", watch.startedAt === 0 ? `mai partita (${how})` : how);
+          this.armPostTtsWatch();
+          this.afterSpeak();
+        };
+        u.onstart = () => {
+          if (!watch.done && watch.startedAt === 0)
+            watch.startedAt = this.timers.now();
+        };
+        u.onend = () => finish("onend");
+        u.onerror = () => finish("errore sintesi");
+        watch.poll = this.timers.setInterval(() => {
+          const now = this.timers.now();
+          if (watch.startedAt === 0) {
+            if (now - watch.calledAt >= PHONE_TTS_START_TIMEOUT_MS)
+              finish("watchdog: onstart mai arrivato");
+            return;
+          }
+          if (!syn.speaking) {
+            finish("speaking spento");
+            return;
+          }
+          const limit = Math.max(2500, watch.text.length * 75);
+          if (now - watch.startedAt >= limit)
+            finish("watchdog: durata massima");
+        }, 250);
+        syn.speak(u);
+      } catch {
+        this.cancelTtsWatch();
+        this.setSpeaking(false);
+        listenSpeakEnd(this.guard, this.timers.now());
+        this.logEvent("sintesi-fine", "Fine sintesi vocale", "sintesi non avviabile");
+        this.armPostTtsWatch();
+        this.afterSpeak();
+      }
+    }
+    noteSpeechActivity() {
+      listenSpeech(this.guard, this.timers.now());
+      this.scheduleSilenceCheck();
+    }
+    noteProductiveResult() {
+      this.unproductiveSince = 0;
+      this.clearPostTtsWatch();
+    }
+    scheduleSilenceCheck() {
+      this.clearSilenceTimer();
+      if (!this.callActive || !this.wantListen || this.dead)
+        return;
+      const g = this.guard;
+      g.wantListen = this.wantListen;
+      g.speaking = this.speakingNow;
+      const base = Math.max(g.listenSince, g.lastSpeechAt);
+      const delay = base > 0 ? Math.max(300, base + PHONE_SILENCE_MS - this.timers.now()) : PHONE_SILENCE_MS;
+      this.silenceTimer = this.timers.setTimeout(() => {
+        this.silenceTimer = null;
+        if (!this.callActive || this.speakingNow || this.dead)
+          return;
+        const gg = this.guard;
+        gg.wantListen = this.wantListen;
+        gg.speaking = this.speakingNow;
+        if (listenShouldNudge(gg, this.timers.now(), PHONE_SILENCE_MS)) {
+          listenNoteNudge(gg);
+          const textOnly = !this.screenOnly && !this.sessionCycledSinceReply && this.unproductiveSince > 0;
+          this.logEvent("sollecito", "Sollecito di silenzio", this.screenOnly ? "a schermo" : textOnly ? "solo testo (ascolto non ancora produttivo)" : "a voce");
+          if (textOnly) {
+            this.events.onAssistantText(phoneNudgeText(this.slots.pending));
+            this.stopRecognition();
+            this.scheduleRestart();
+            return;
+          }
+          this.say(phoneNudgeText(this.slots.pending));
+          return;
+        }
+        if (!gg.recAlive && this.wantListen) {
+          this.startRecognition();
+          this.scheduleSilenceCheck();
+        } else if (gg.recAlive && !gg.nudgeUsed) {
+          this.scheduleSilenceCheck();
+        }
+      }, delay);
+    }
+    watchdogTick() {
+      if (!this.callActive)
+        return;
+      if (!this.wantListen || this.speakingNow || this.dead)
+        return;
+      const now = this.timers.now();
+      if (!this.guard.recAlive) {
+        if (this.restartTimer != null)
+          return;
+        if (this.startPendingAt > 0 && now - this.startPendingAt < PHONE_REC_START_TIMEOUT_MS)
+          return;
+        this.startRecognition();
+        return;
+      }
+      if (this.lastRecEventAt > 0 && now - this.lastRecEventAt > PHONE_REC_STALL_MS) {
+        this.logEvent("ascolto-chiuso", "Sessione muta: stop forzato e riavvio", `nessun evento da ${Math.round((now - this.lastRecEventAt) / 1000)} s con ascolto aperto`);
+        try {
+          this.rec?.stop();
+        } catch {}
+        this.gen += 1;
+        this.guard.recAlive = false;
+        this.micDropped = true;
+        this.events.onListeningChange(false);
+        this.emitMicState();
+        this.startRecognition();
+      }
+    }
+    declareDead(message) {
+      this.wantListen = false;
+      this.dead = true;
+      this.micBlocked = true;
+      this.clearPostTtsWatch();
+      this.logEvent("errore-riconoscimento", "Ascolto impossibile", "permesso o microfono non disponibile");
+      this.events.onListeningChange(false);
+      this.emitMicState();
+      this.events.onVoiceError(message);
+    }
+    startRecognition() {
+      const create = this.deps.createRecognition;
+      if (!create) {
+        if (this.callActive && !this.speakingNow) {
+          this.micBlocked = true;
+          this.emitMicState();
+        }
+        return;
+      }
+      if (this.speakingNow || !this.callActive || !this.wantListen || this.dead)
+        return;
+      if (this.guard.recAlive)
+        return;
+      if (this.startPendingAt > 0 && this.timers.now() - this.startPendingAt < PHONE_REC_START_TIMEOUT_MS)
+        return;
+      this.clearRestartTimer();
+      const gen = ++this.gen;
+      try {
+        this.rec?.stop();
+      } catch {}
+      let rec;
+      try {
+        rec = create();
+      } catch {
+        return;
+      }
+      rec.lang = "it-IT";
+      rec.interimResults = true;
+      rec.continuous = !this.deps.isIOS;
+      this.rec = rec;
+      this.sessionInterim = "";
+      this.sessionFinal = "";
+      const isCurrent = () => gen === this.gen;
+      const isAcceptable = () => gen === this.gen || gen === this.gen - 1;
+      rec.onstart = () => {
+        if (!isCurrent())
+          return;
+        this.startPendingAt = 0;
+        this.micDropped = false;
+        this.restartBackoffMs = 200;
+        this.startAttempts = 0;
+        this.lastRecEventAt = this.timers.now();
+        listenOpened(this.guard, this.timers.now());
+        this.logEvent("ascolto-confermato", "Avvio ascolto confermato (onstart)", "");
+        this.events.onListeningChange(true);
+        this.emitMicState();
+        this.scheduleSilenceCheck();
+      };
+      const onSpeech = () => {
+        if (!isCurrent())
+          return;
+        this.lastRecEventAt = this.timers.now();
+        this.noteSpeechActivity();
+      };
+      rec.onspeechstart = onSpeech;
+      rec.onsoundstart = onSpeech;
+      rec.onaudiostart = onSpeech;
+      rec.onresult = (e) => {
+        if (!this.callActive || this.speakingNow)
+          return;
+        if (!isAcceptable())
+          return;
+        this.lastRecEventAt = this.timers.now();
+        if (isCurrent()) {
+          this.noteSpeechActivity();
+          this.noteProductiveResult();
+        }
+        let interimText = "";
+        let finalText = "";
+        for (let i = e.resultIndex;i < e.results.length; i++) {
+          const r = e.results[i];
+          if (!r)
+            continue;
+          const t = phoneResultTranscript(r);
+          if (r.isFinal)
+            finalText = finalText ? `${finalText} ${t}` : t;
+          else
+            interimText = interimText ? `${interimText} ${t}` : t;
+        }
+        if (interimText && isCurrent()) {
+          this.sessionInterim = interimText;
+          this.events.onInterimChange(interimText);
+        }
+        if (finalText.trim()) {
+          if (isCurrent())
+            this.sessionFinal = finalText.trim();
+          this.events.onInterimChange("");
+          this.processUtterance(finalText.trim());
+        }
+      };
+      rec.onerror = (e) => {
+        if (!isCurrent())
+          return;
+        const err = e?.error ?? "";
+        this.logEvent("errore-riconoscimento", "Errore riconoscimento", err || "codice non riportato");
+        if (err === "not-allowed" || err === "service-not-allowed") {
+          this.declareDead("Microfono non autorizzato: il browser ha negato l'accesso al microfono. Consenti il microfono per questo sito, poi tocca il pulsante della conversazione per riprendere a parlare.");
+        } else if (err === "audio-capture") {
+          this.declareDead("Nessun microfono disponibile per il browser: la chiamata è un dialogo vocale e qui non posso ascoltarti. Controlla il microfono del dispositivo, poi tocca il pulsante della conversazione per riprovare.");
+        } else if (err === "network") {
+          this.errCount += 1;
+          if (this.errCount >= 2)
+            this.events.onPushMode();
+          this.micDropped = true;
+          this.emitMicState();
+          this.notePostTtsFailure("errore network");
+        } else if (err !== "no-speech") {
+          this.micDropped = true;
+          this.emitMicState();
+          this.notePostTtsFailure(`errore ${err || "sconosciuto"}`);
+        } else {
+          this.micDropped = true;
+          this.emitMicState();
+        }
+      };
+      rec.onend = () => {
+        if (!isCurrent())
+          return;
+        this.startPendingAt = 0;
+        this.events.onListeningChange(false);
+        const sessionMs = this.guard.recAlive ? this.timers.now() - this.guard.sessionStartAt : -1;
+        const pendingInterim = this.sessionInterim.trim();
+        const flushText = pendingInterim !== "" && pendingInterim !== this.sessionFinal ? pendingInterim : "";
+        const deliveredTurn = flushText !== "" || this.sessionFinal.trim() !== "";
+        const collapseClose = sessionMs >= 0 && sessionMs < PHONE_EMPTY_CLOSE_MS && !deliveredTurn;
+        if (sessionMs >= PHONE_EMPTY_CLOSE_MS && this.unproductiveSince > 0) {
+          this.unproductiveSince = this.timers.now();
+          this.sessionCycledSinceReply = true;
+        }
+        this.logEvent("ascolto-chiuso", "Ascolto chiuso (onend)", sessionMs < 0 ? "mai confermato da onstart" : `${Math.round(sessionMs)} ms${this.guard.heardSpeech ? ", con parlato" : ", senza parlato"}`);
+        if (collapseClose)
+          this.notePostTtsFailure("chiusure a vuoto");
+        this.clearSilenceTimer();
+        this.sessionInterim = "";
+        this.sessionFinal = "";
+        const g = this.guard;
+        g.wantListen = this.wantListen;
+        g.speaking = this.speakingNow;
+        const action = listenClosed(g, this.timers.now());
+        if (action === "dead") {
+          this.declareDead("Il riconoscimento vocale si interrompe di continuo in questo browser e non riesce a restare in ascolto: non fingo di sentirti. Tocca il pulsante della conversazione per riprovare; se il problema resta, prova con Chrome o Edge.");
+          return;
+        }
+        if (flushText && this.callActive && !this.speakingNow) {
+          this.processUtterance(flushText);
+          return;
+        }
+        if (action === "restart" && this.callActive) {
+          this.micDropped = true;
+          this.emitMicState();
+          this.scheduleRestart();
+        }
+      };
+      this.startAttempts += 1;
+      if (this.startAttempts > 1) {
+        this.logEvent("riavvio-ascolto", "Riavvio ascolto", `tentativo ${this.startAttempts}`);
+      }
+      this.startPendingAt = this.timers.now();
+      try {
+        rec.start();
+        this.emitMicState();
+      } catch (e) {
+        this.logEvent("errore-riconoscimento", "Errore avvio riconoscimento", e instanceof Error ? e.name && e.name !== "Error" ? e.name : e.message.split(":")[0] ?? "start rifiutato" : "start rifiutato");
+        this.notePostTtsFailure("avvii rifiutati");
+        this.startPendingAt = 0;
+        this.micDropped = true;
+        this.events.onListeningChange(false);
+        this.emitMicState();
+        this.scheduleRestart();
+      }
+    }
+    processUtterance(raw) {
+      const text = raw.trim();
+      if (!text || !this.callActive || this.speakingNow)
+        return;
+      const key = voiceNorm(text);
+      const now = this.timers.now();
+      if (key !== "" && key === this.lastTextKey && now - this.lastTextAt < PHONE_DEDUPE_MS)
+        return;
+      this.lastTextKey = key;
+      this.lastTextAt = now;
+      listenClientSpoke(this.guard);
+      this.clearPostTtsWatch();
+      this.logEvent("trascrizione", "Trascrizione ricevuta", text);
+      if (!this.screenOnly)
+        this.stopRecognition();
+      this.events.onInterimChange("");
+      this.events.onClientText(text);
+      const res = advancePhone(this.slots, text, this.menu);
+      this.events.onSlotsChanged();
+      if (res.effect === "create_order") {
+        const texts = this.handlers.onOrderCreated();
+        this.closeSession();
+        this.events.onCallClosed("order");
+        this.say(texts.closingText);
+        this.sysSay(texts.sysText);
+        return;
+      }
+      if (res.effect === "close_handoff" || res.effect === "close_out_of_zone") {
+        const reason = res.effect === "close_out_of_zone" ? "out_of_zone" : "handoff";
+        const texts = this.handlers.onCallEnded(reason);
+        this.closeSession();
+        this.events.onCallClosed(reason);
+        if (res.reply)
+          this.say(res.reply);
+        this.sysSay(texts.sysText);
+        return;
+      }
+      if (res.reply)
+        this.say(res.reply);
+    }
+  }
+
+  // entry.js
+  var MENU = [
+    { id: "m1", name: "Bruschetta al pomodoro", cat: "Antipasti", price: 6.5, available: true, allergens: "Glutine" },
+    { id: "m2", name: "Burrata e crudo", cat: "Antipasti", price: 11, available: true, allergens: "Latte" },
+    { id: "m3", name: "Tagliatelle al ragù", cat: "Primi", price: 13.5, available: true, allergens: "Glutine, uova, sedano" },
+    { id: "m4", name: "Risotto ai funghi", cat: "Primi", price: 14, available: true, allergens: "Latte" },
+    { id: "m5", name: "Margherita", cat: "Pizze", price: 8.5, available: true, allergens: "Glutine, latte" },
+    { id: "m6", name: "Diavola", cat: "Pizze", price: 11, available: true, allergens: "Glutine, latte" },
+    { id: "m17", name: "Marinara", cat: "Pizze", price: 7, available: true, allergens: "Glutine" },
+    { id: "m18", name: "Napoletana", cat: "Pizze", price: 10, available: true, allergens: "Glutine, latte, pesce" },
+    { id: "m19", name: "Capricciosa", cat: "Pizze", price: 12, available: true, allergens: "Glutine, latte" },
+    { id: "m20", name: "Quattro formaggi", cat: "Pizze", price: 12, available: true, allergens: "Glutine, latte" },
+    { id: "m21", name: "Prosciutto e funghi", cat: "Pizze", price: 11.5, available: true, allergens: "Glutine, latte" },
+    { id: "m22", name: "Vegetariana", cat: "Pizze", price: 11, available: true, allergens: "Glutine, latte" },
+    { id: "m23", name: "Bufalina", cat: "Pizze", price: 12.5, available: true, allergens: "Glutine, latte" },
+    { id: "m24", name: "Tonno e cipolla", cat: "Pizze", price: 11.5, available: true, allergens: "Glutine, latte, pesce" },
+    { id: "m25", name: "Boscaiola", cat: "Pizze", price: 12, available: true, allergens: "Glutine, latte" },
+    { id: "m26", name: "Parmigiana", cat: "Pizze", price: 11, available: true, allergens: "Glutine, latte" },
+    { id: "m7", name: "Tagliata di manzo", cat: "Secondi", price: 19, available: true, allergens: "Latte" },
+    { id: "m8", name: "Branzino al forno", cat: "Secondi", price: 21, available: false, allergens: "Pesce" },
+    { id: "m9", name: "Tiramisù", cat: "Dolci", price: 6, available: true, allergens: "Glutine, latte, uova" },
+    { id: "m10", name: "Acqua minerale 75cl", cat: "Bevande", price: 2, available: true, allergens: "" },
+    { id: "m11", name: "Vino della casa 50cl", cat: "Bevande", price: 9, available: true, allergens: "Solfiti" },
+    { id: "m12", name: "Caffè espresso", cat: "Bevande", price: 1.5, available: true, allergens: "" },
+    { id: "m13", name: "Coca-Cola 33cl", cat: "Bevande", price: 3.5, available: true, allergens: "" },
+    { id: "m14", name: "Birra 33cl", cat: "Bevande", price: 4.5, available: true, allergens: "" },
+    { id: "m15", name: "Vino della casa 75cl", cat: "Bevande", price: 12, available: true, allergens: "Solfiti" },
+    { id: "m16", name: "Teglia farcita", cat: "Pizze", price: 20, available: true, allergens: "Glutine, latte" }
+  ];
+  var eur2 = (n) => `€ ${n.toFixed(2).replace(".", ",")}`;
+  var $ = (id) => document.getElementById(id);
+  var el = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls)
+      e.className = cls;
+    if (text != null)
+      e.textContent = text;
+    return e;
+  };
+  var slotsRef = createPhoneSlots();
+  var snap = null;
+  var msgs = [];
+  var callState = "idle";
+  var elapsed = 0;
+  var elapsedTimer = null;
+  var listening = false;
+  var speaking = false;
+  var micStatus = { state: "ended", mic: "off" };
+  var interim = "";
+  var voiceError = "";
+  var screenOnly = false;
+  var callLog = [];
+  var pushMode = false;
+  var idleNote = "";
+  var endConfirm = false;
+  var draft = null;
+  var lastOrder = null;
+  var controller = null;
+  var ttsSupported = "speechSynthesis" in window;
+  var speechSupported = "SpeechRecognition" in window || "webkitSpeechRecognition" in window;
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+  function refreshSnap() {
+    const s = slotsRef;
+    snap = { ...s, lines: [...s.lines], address: s.address ? { ...s.address } : null };
+    renderOrder();
+    renderStaff();
+    renderDraftResume();
+  }
+  function getController() {
+    if (controller)
+      return controller;
+    controller = new PhoneCallController({
+      createRecognition: speechSupported ? () => {
+        const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!Ctor)
+          throw new Error("SpeechRecognition non disponibile");
+        return new Ctor;
+      } : null,
+      synthesis: ttsSupported ? window.speechSynthesis : null,
+      createUtterance: ttsSupported ? (text) => new SpeechSynthesisUtterance(text) : null,
+      isIOS
+    }, {
+      onAssistantText: (t) => {
+        msgs.push({ from: "ragno", text: t });
+        renderTranscript();
+      },
+      onClientText: (t) => {
+        msgs.push({ from: "cliente", text: t });
+        renderTranscript();
+      },
+      onSystemText: (t) => {
+        msgs.push({ from: "sistema", text: t });
+        renderTranscript();
+      },
+      onListeningChange: (v) => {
+        listening = v;
+        renderButtons();
+      },
+      onSpeakingChange: (v) => {
+        speaking = v;
+        renderTranscript();
+        renderButtons();
+      },
+      onMicStateChange: (s) => {
+        micStatus = s;
+        renderBand();
+        renderButtons();
+      },
+      onInterimChange: (t) => {
+        interim = t;
+        renderBand();
+      },
+      onVoiceError: (t) => {
+        voiceError = t;
+        renderAlerts();
+      },
+      onScreenOnlyChange: (v) => {
+        screenOnly = v;
+        renderAlerts();
+        renderBand();
+      },
+      onLogEvent: (e) => {
+        callLog = [...callLog.slice(-59), e];
+        renderLog();
+      },
+      onPushMode: () => {
+        pushMode = true;
+        renderButtons();
+      },
+      onSlotsChanged: () => refreshSnap(),
+      onCallClosed: () => {
+        callState = "closed";
+        stopElapsed();
+        renderAll();
+      }
+    }, {
+      onOrderCreated: () => {
+        const data = buildPhoneOrder(slotsRef);
+        lastOrder = data;
+        renderTicket();
+        return { closingText: data.closingText, sysText: data.sysText };
+      },
+      onCallEnded: (reason) => ({
+        sysText: reason === "out_of_zone" ? "Chiamata chiusa: indirizzo fuori zona di consegna (demo dichiarata), passaggio a operatore (simulato), nessun ordine creato." : "Chiamata chiusa: passaggio a operatore (simulato), nessun ordine creato."
+      })
+    });
+    return controller;
+  }
+  function startElapsed() {
+    stopElapsed();
+    elapsedTimer = setInterval(() => {
+      elapsed += 1;
+      renderHeader();
+    }, 1000);
+  }
+  function stopElapsed() {
+    if (elapsedTimer) {
+      clearInterval(elapsedTimer);
+      elapsedTimer = null;
+    }
+  }
+  function beginCall(slots, firstMsg) {
+    slotsRef = slots;
+    voiceError = "";
+    screenOnly = false;
+    callLog = [];
+    pushMode = false;
+    idleNote = "";
+    endConfirm = false;
+    elapsed = 0;
+    interim = "";
+    micStatus = { state: "ended", mic: "off" };
+    callState = "active";
+    lastOrder = null;
+    msgs = [];
+    refreshSnap();
+    renderAll();
+    startElapsed();
+    getController().begin(slots, MENU, firstMsg);
+  }
+  function startCall() {
+    beginCall(createPhoneSlots(), phoneGreeting());
+  }
+  function endCall() {
+    if (controller)
+      controller.end();
+    stopElapsed();
+    speaking = false;
+    listening = false;
+    callState = "idle";
+    msgs = [];
+    elapsed = 0;
+    interim = "";
+    slotsRef = createPhoneSlots();
+    snap = null;
+    endConfirm = false;
+    renderAll();
+  }
+  function orderInProgress() {
+    return Boolean(snap && (snap.lines.length > 0 || snap.mode !== null || snap.name !== "" || snap.address !== null));
+  }
+  function requestEndCall() {
+    if (orderInProgress()) {
+      endConfirm = true;
+      renderEndConfirm();
+      return;
+    }
+    endCall();
+  }
+  function saveDraftAndEnd() {
+    const s = slotsRef;
+    const nowMs = Date.now();
+    draft = {
+      lines: s.lines.map((l) => ({ ...l })),
+      mode: s.mode,
+      address: s.address ? { ...s.address } : null,
+      addressText: s.address ? composePhoneAddress(s.address) : "",
+      name: s.name,
+      time: s.time,
+      payment: s.payment,
+      cashNote: s.cashNote,
+      phone: s.phone,
+      callerPhone: s.phone !== "" ? s.phone : "numero chiamante (simulato)",
+      savedAtMs: nowMs,
+      expiresAtMs: nowMs + 30 * 60000
+    };
+    endCall();
+  }
+  function resumeDraft() {
+    if (!draft)
+      return;
+    if (Date.now() > draft.expiresAtMs) {
+      draft = null;
+      idleNote = "La bozza salvata è scaduta (30 minuti, demo) ed è stata scartata: si riparte da una chiamata nuova.";
+      renderAll();
+      return;
+    }
+    const slots = createPhoneSlots();
+    slots.draftResume = draft;
+    slots.pending = "draft_identity";
+    beginCall(slots, `Bentornato: ho una bozza di telefonata legata a questo numero, con ${draft.lines.length} ${draft.lines.length === 1 ? "voce" : "voci"}${draft.mode ? `, ordine ${draft.mode === "domicilio" ? "con consegna a domicilio" : "da asporto"}` : ""}. Per privacy non rileggo indirizzo e numero di richiamata salvati: è lei la stessa persona e desidera proseguire con quei dati?`);
+  }
+  function registerStaffCheck() {
+    const reply = phoneStaffVerified(slotsRef, MENU);
+    refreshSnap();
+    getController().say(reply);
+  }
+  function onMainButton() {
+    if (callState === "idle" || callState === "closed") {
+      startCall();
+      return;
+    }
+    if (!listening && !speaking) {
+      voiceError = "";
+      renderAlerts();
+      getController().resumeListening();
+    }
+  }
+  function mainButtonLabel() {
+    if (callState === "idle")
+      return "Avvia chiamata vocale";
+    if (callState === "closed")
+      return "Nuova chiamata vocale";
+    if (micStatus.state === "speaking")
+      return "RAGNO sta parlando…";
+    if (micStatus.state === "listening" || micStatus.state === "screen" && micStatus.mic === "listening")
+      return "In ascolto… parla pure";
+    if (pushMode || micStatus.state === "unavailable")
+      return "Tocca e parla";
+    if (micStatus.state === "starting")
+      return "Avvio ascolto…";
+    return "Riavvio ascolto in corso…";
+  }
+  function renderHeader() {
+    $("callStateLabel").textContent = callState === "idle" ? "In attesa" : callState === "closed" ? "Chiamata chiusa" : "In chiamata";
+    const mm = String(Math.floor(elapsed / 60)).padStart(2, "0");
+    const ss = String(elapsed % 60).padStart(2, "0");
+    $("callTimer").textContent = `${mm}:${ss}`;
+  }
+  var MIC_BAND = {
+    speaking: { text: "\uD83D\uDD0A RAGNO sta parlando…", cls: "band-speaking", sub: () => "Microfono in pausa: aspetta la domanda, poi parli tu." },
+    starting: { text: "⏳ Avvio ascolto… un attimo", cls: "band-starting", sub: () => "Non parlare ancora: aspetto la conferma che il microfono sia davvero aperto." },
+    listening: { text: "\uD83C\uDF99 Ti ascolto — parla pure", cls: "band-listening", sub: () => interim ? `Sto sentendo: «${interim}»` : "Microfono aperto e confermato: parla ora, a fine frase RAGNO risponde da solo." },
+    restarting: { text: "\uD83D\uDD04 Ascolto caduto — riavvio in corso… aspetta un attimo", cls: "band-restarting", sub: () => "Non parlare ancora: sto riaprendo il microfono, si riavvia da solo." },
+    screen: { text: "\uD83D\uDC40 Risposte a schermo attive", cls: "band-screen", sub: () => micStatus.mic === "listening" ? "\uD83C\uDF99 Ti ascolto — parla pure" : "\uD83D\uDD04 Riavvio ascolto… aspetta un attimo" },
+    unavailable: { text: "⚠️ Microfono non disponibile", cls: "band-unavailable", sub: () => "Controlla il permesso del microfono, poi tocca il pulsante della conversazione per riprovare." },
+    ended: { text: "Chiamata terminata", cls: "band-ended", sub: () => "Microfono chiuso." }
+  };
+  function renderBand() {
+    const band = $("micBand");
+    if (callState === "idle") {
+      band.hidden = true;
+      return;
+    }
+    band.hidden = false;
+    const cfg = MIC_BAND[micStatus.state];
+    band.className = `mic-band ${cfg.cls}`;
+    band.dataset.state = micStatus.state;
+    band.dataset.mic = micStatus.mic;
+    $("bandText").textContent = cfg.text;
+    $("bandSub").textContent = cfg.sub();
+  }
+  function renderAlerts() {
+    const box = $("alerts");
+    box.textContent = "";
+    if (!ttsSupported) {
+      box.appendChild(el("p", "alert alert-warn", "Sintesi vocale non disponibile in questo browser: le risposte di RAGNO si leggono a schermo nella trascrizione qui sotto."));
+    }
+    if (!speechSupported) {
+      box.appendChild(el("p", "alert alert-warn", "Dettatura vocale (Web Speech API) non disponibile in questo browser: la chiamata è un dialogo vocale e qui non può svolgersi. Prova con un browser che la supporta (ad esempio Chrome o Edge): nessun campo scritto sostituisce la conversazione."));
+    }
+    if (voiceError)
+      box.appendChild(el("p", "alert alert-warn", voiceError));
+    if (screenOnly && callState !== "idle") {
+      box.appendChild(el("p", "alert alert-warn alert-strong", `${PHONE_SCREEN_ONLY_NOTICE} Continua pure a parlare: l'ordine arriva comunque in cucina, e alla prossima chiamata la voce riparte normalmente.`));
+    }
+    if (idleNote && callState === "idle")
+      box.appendChild(el("p", "alert alert-info", idleNote));
+    $("callerNote").hidden = callState === "idle";
+  }
+  function renderButtons() {
+    const main = $("mainBtn");
+    main.textContent = `\uD83C\uDF99 ${mainButtonLabel()}`;
+    main.disabled = callState === "active" && speaking;
+    $("endBtn").hidden = callState !== "active";
+    renderDraftBox();
+    renderEndConfirm();
+  }
+  function renderDraftBox() {
+    const box = $("draftBox");
+    box.textContent = "";
+    if (!(callState === "idle" && draft)) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    const expires = new Date(draft.expiresAtMs).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+    const txt = el("span", "draft-text", `Bozza di telefonata salvata: ${draft.lines.length} ${draft.lines.length === 1 ? "voce" : "voci"}${draft.mode ? ` · ${draft.mode === "domicilio" ? "domicilio" : "asporto"}` : ""}${draft.name ? ` · ${maskPhoneName(draft.name)}` : ""} · legata al numero ${maskPhoneNumber(draft.callerPhone)} · scade alle ${expires} (30 minuti, demo). Alla ripresa nome, indirizzo e recapito restano mascherati per privacy e RAGNO non li rilegge: chiede prima se sei la stessa persona.`);
+    const bResume = el("button", "btn btn-primary", "Riprendi bozza");
+    bResume.type = "button";
+    bResume.addEventListener("click", resumeDraft);
+    const bDiscard = el("button", "btn btn-ghost", "Scarta bozza");
+    bDiscard.type = "button";
+    bDiscard.addEventListener("click", () => {
+      draft = null;
+      renderDraftBox();
+    });
+    box.append(txt, bResume, bDiscard);
+  }
+  function renderEndConfirm() {
+    const box = $("endConfirm");
+    box.textContent = "";
+    if (!(endConfirm && callState === "active")) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    box.appendChild(el("p", "endconfirm-title", "Terminare la chiamata? L'ordine in corso non è confermato e non andrà in Cucina."));
+    const row = el("div", "btn-row");
+    const bSave = el("button", "btn btn-primary", "Salva bozza e termina");
+    bSave.type = "button";
+    bSave.addEventListener("click", saveDraftAndEnd);
+    const bEnd = el("button", "btn btn-danger", "Termina senza salvare");
+    bEnd.type = "button";
+    bEnd.addEventListener("click", endCall);
+    const bCancel = el("button", "btn btn-ghost btn-onlight", "Annulla, continuo la chiamata");
+    bCancel.type = "button";
+    bCancel.addEventListener("click", () => {
+      endConfirm = false;
+      renderEndConfirm();
+    });
+    row.append(bSave, bEnd, bCancel);
+    box.appendChild(row);
+  }
+  function renderTranscript() {
+    const box = $("transcript");
+    box.textContent = "";
+    if (msgs.length === 0) {
+      box.appendChild(el("p", "transcript-empty", "La trascrizione della conversazione comparirà qui. Tocca «Avvia chiamata vocale» e parla: ad esempio «Volevo fare un ordine per stasera», poi detti i piatti in frase libera — anche una teglia con spicchi diversi — correggendoti quando vuoi."));
+    }
+    for (const m of msgs) {
+      if (m.from === "sistema") {
+        box.appendChild(el("p", "msg-sistema", m.text));
+      } else {
+        const row = el("div", `msg-row ${m.from === "cliente" ? "msg-right" : "msg-left"}`);
+        const bubble = el("div", `bubble ${m.from === "cliente" ? "bubble-cliente" : "bubble-ragno"}`);
+        bubble.appendChild(el("span", "bubble-who", m.from === "cliente" ? "Cliente" : "RAGNO"));
+        bubble.appendChild(document.createTextNode(m.text));
+        row.appendChild(bubble);
+        box.appendChild(row);
+      }
+    }
+    if (speaking) {
+      const row = el("div", "msg-row msg-left");
+      const bubble = el("div", "bubble bubble-ragno bubble-speaking");
+      bubble.appendChild(el("span", "bubble-who", "RAGNO"));
+      bubble.appendChild(el("span", "speaking-pulse", "RAGNO sta parlando… (microfono in pausa)"));
+      row.appendChild(bubble);
+      box.appendChild(row);
+    }
+    box.scrollTop = box.scrollHeight;
+  }
+  function renderLog() {
+    const box = $("logBox");
+    if (callLog.length === 0) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    const list = $("logList");
+    list.textContent = "";
+    for (const e of callLog.slice(-14)) {
+      const li = el("li", "log-row");
+      li.appendChild(el("span", "log-time", `+${(e.atMs / 1000).toFixed(1).replace(".", ",")}s`));
+      const label = el("span", e.kind === "fallback-schermo" || e.kind === "errore-riconoscimento" ? "log-strong" : "");
+      label.appendChild(document.createTextNode(e.label));
+      if (e.detail)
+        label.appendChild(el("span", "log-detail", ` · ${e.detail}`));
+      li.appendChild(label);
+      list.appendChild(li);
+    }
+  }
+  function renderDraftResume() {
+    const box = $("draftResumeBox");
+    const dr = snap ? snap.draftResume : null;
+    box.textContent = "";
+    if (!(dr && callState === "active")) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    box.appendChild(el("p", "box-title", "Bozza ripresa — dati salvati, mascherati per privacy"));
+    const ul = el("ul", "plain-list");
+    ul.appendChild(el("li", "", `Ordine salvato: ${dr.lines.length} ${dr.lines.length === 1 ? "voce" : "voci"}${dr.mode ? ` · ${dr.mode === "domicilio" ? "consegna a domicilio" : "asporto (ritiro al locale)"}` : ""}${dr.time ? ` · ore ${dr.time}` : ""}`));
+    if (dr.name) {
+      const li = el("li");
+      li.append(document.createTextNode("Nome salvato: "), strong(maskPhoneName(dr.name)));
+      ul.appendChild(li);
+    }
+    if (dr.addressText) {
+      const li = el("li");
+      li.append(document.createTextNode("Indirizzo salvato: "), strong(maskPhoneAddressText(dr.addressText)));
+      ul.appendChild(li);
+    }
+    if (dr.phone) {
+      const li = el("li");
+      li.append(document.createTextNode("Numero di richiamata salvato: "), strong(maskPhoneNumber(dr.phone)));
+      ul.appendChild(li);
+    }
+    box.appendChild(ul);
+    box.appendChild(el("p", "note-box", "Privacy: nome, indirizzo e numero di richiamata della bozza restano mascherati — e RAGNO non li rilegge a voce — finché non confermi di essere la stessa persona intestataria della bozza («Sì, sono io»). Solo dopo la conferma compaiono per intero nel riepilogo della chiamata; se sei un'altra persona, vengono azzerati senza essere mai mostrati."));
+  }
+  function strong(text) {
+    const s = el("strong", "", text);
+    return s;
+  }
+  function renderOrder() {
+    const box = $("orderBox");
+    box.textContent = "";
+    if (!(snap && snap.lines.length > 0 && callState !== "idle")) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    const head = el("p", "box-title");
+    head.appendChild(document.createTextNode("Ordine in corso"));
+    if (snap.mode)
+      head.appendChild(document.createTextNode(` · ${snap.mode === "domicilio" ? "consegna a domicilio" : "asporto (ritiro al locale)"}`));
+    if (snap.name)
+      head.appendChild(document.createTextNode(` · nome: ${snap.name}`));
+    if (snap.address)
+      head.appendChild(document.createTextNode(` · indirizzo: ${composePhoneAddress(snap.address)}`));
+    if (snap.time)
+      head.appendChild(document.createTextNode(` · ore ${snap.time}`));
+    if (snap.payment)
+      head.appendChild(document.createTextNode(` · pagamento: ${payLabel(snap.payment, snap.mode, snap.cashNote)}`));
+    if (snap.phone)
+      head.appendChild(document.createTextNode(` · recapito: ${snap.phone}`));
+    box.appendChild(head);
+    const ul = el("ul", "plain-list order-lines");
+    for (const l of snap.lines) {
+      const li = el("li", "order-line");
+      const left = el("span");
+      const q = el("span", "order-qty", `${l.qty} ×`);
+      left.append(q, document.createTextNode(` ${phoneLineLabel(l)}`));
+      left.appendChild(el("span", "dim", ` · ${eur2(l.item.price)} cad.`));
+      if (l.note)
+        left.appendChild(el("span", "order-note", ` · nota: ${l.note}`));
+      li.append(left, el("span", "order-amount", eur2(l.item.price * l.qty)));
+      ul.appendChild(li);
+    }
+    box.appendChild(ul);
+    box.appendChild(el("p", "order-total", `Totale parziale: ${eur2(phoneTotal(snap.lines))}`));
+  }
+  function renderStaff() {
+    const box = $("staffBox");
+    box.textContent = "";
+    if (snap && snap.allergenOutcome === "blocked" && callState === "active") {
+      box.hidden = false;
+      box.className = "alert-box alert-red";
+      box.appendChild(el("p", "endconfirm-title", `Pannello staff (simulato) — Allergeni: ${snap.declaredAllergen} — serve la verifica dello staff (handoff simulato) PRIMA della conferma. La conferma dell'ordine resta bloccata finché la verifica non è registrata: nessuna conferma automatica e nessuna verifica automatica degli allergeni.`));
+      if (snap.staffOk) {
+        box.appendChild(el("p", "staff-ok", "Verifica staff registrata (handoff simulato): conferma sbloccata."));
+      } else {
+        const b = el("button", "btn btn-danger", "Registra verifica staff (handoff simulato)");
+        b.type = "button";
+        b.addEventListener("click", registerStaffCheck);
+        box.appendChild(b);
+      }
+      return;
+    }
+    if (snap && snap.allergenOutcome === "declared_ok" && callState === "active") {
+      box.hidden = false;
+      box.className = "alert-box alert-amber";
+      box.appendChild(el("p", "staff-ok", `Allergia dichiarata dal cliente (${snap.declaredAllergen}): nessun incrocio con i piatti ordinati, l'ordine procede senza blocco e la segnalazione va scritta sul ticket.`));
+      return;
+    }
+    box.hidden = true;
+  }
+  function renderTicket() {
+    const box = $("ticketBox");
+    box.textContent = "";
+    if (!lastOrder) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    const d = lastOrder;
+    box.appendChild(el("p", "box-title", "Ticket — ordine inviato in Cucina (KDS)"));
+    const meta = el("p", "ticket-meta", `${d.channel === "domicilio" ? "Consegna a domicilio" : "Asporto (ritiro al locale)"} · Cliente: ${d.customer} · Promesso per le ${d.promisedTime}`);
+    box.appendChild(meta);
+    const ul = el("ul", "plain-list order-lines");
+    for (const it of d.items) {
+      const li = el("li", "order-line");
+      const left = el("span");
+      left.append(el("span", "order-qty", `${it.qty} ×`), document.createTextNode(` ${it.name}`));
+      if (it.note)
+        left.appendChild(el("span", "dim", ` · ${it.note}`));
+      li.append(left, el("span", "order-amount", eur2(it.price * it.qty)));
+      ul.appendChild(li);
+    }
+    box.appendChild(ul);
+    const note = el("pre", "ticket-note");
+    note.textContent = d.note;
+    box.appendChild(note);
+    box.appendChild(el("p", "order-total", `Totale: ${eur2(d.total)}${d.channel === "domicilio" ? " (solo piatti — consegna esclusa)" : ""}`));
+  }
+  function renderMenu() {
+    const box = $("menuList");
+    const cats = [];
+    for (const m of MENU)
+      if (!cats.includes(m.cat))
+        cats.push(m.cat);
+    for (const cat of cats) {
+      box.appendChild(el("h3", "menu-cat", cat));
+      const ul = el("ul", "plain-list menu-items");
+      for (const m of MENU.filter((x) => x.cat === cat)) {
+        const li = el("li", "order-line");
+        const left = el("span");
+        left.append(document.createTextNode(m.name));
+        if (!m.available)
+          left.appendChild(el("span", "dim", " · non disponibile"));
+        li.append(left, el("span", "order-amount", eur2(m.price)));
+        ul.appendChild(li);
+      }
+      box.appendChild(ul);
+    }
+  }
+  function renderAll() {
+    renderHeader();
+    renderBand();
+    renderAlerts();
+    renderButtons();
+    renderTranscript();
+    renderLog();
+    renderOrder();
+    renderStaff();
+    renderDraftResume();
+    renderTicket();
+  }
+  $("mainBtn").addEventListener("click", onMainButton);
+  $("endBtn").addEventListener("click", requestEndCall);
+  renderMenu();
+  renderAll();
+})();
+
+    </script>
+  </body>
+</html>
