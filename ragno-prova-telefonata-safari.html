@@ -2070,6 +2070,482 @@ ${allergen}${alcoholLine}`;
     clearInterval: (h) => clearInterval(h)
   };
 
+  // ==== Audio vocale reale (Piper, voce Paola) al posto della sintesi del telefono ====
+  // phoneAudioResolve(text) -> elenco di file audio da riprodurre in sequenza,
+  // oppure null: in quel caso la battuta resta SOLO a schermo (mai sintesi del
+  // browser come ripiego). I file sono frammenti/battute generati offline.
+  var PHONE_AUDIO_BASE = "audio/";
+  var PHONE_AUDIO_START_TIMEOUT_MS = 4000;
+  var PHONE_AUDIO_FIXED = {
+    "Buongiorno Monica, sono l'assistente automatico di RAGNO (demo). Mi dica pure cosa desidera.": ["f-greet-giorno.mp3"],
+    "Buonasera Monica, sono l'assistente automatico di RAGNO (demo). Mi dica pure cosa desidera.": ["f-greet-sera.mp3"],
+    "Asporto o domicilio?": ["f-mode.mp3"],
+    "Cosa desidera ordinare?": ["f-items.mp3"],
+    "Mi dica cosa desidera ordinare.": ["f-items-corr.mp3"],
+    "Mi dica cosa aggiungo o correggo; quando ha finito, dica «è tutto».": ["f-items-corr-pieni.mp3"],
+    "Altro?": ["f-more.mp3"],
+    "L'ordinazione è corretta, o desidera aggiungere o correggere qualcosa?": ["f-repeat-check.mp3"],
+    "La teglia la vuole con impasto alto o classico?": ["f-impasto.mp3"],
+    "Con quali spicchi compongo la teglia? A menu: partenopea, calabrese, zingara, speck e zola, margherita, diavola.": ["f-spicchi-q.mp3"],
+    "Cosa correggiamo: piatti, nome, orario, indirizzo, pagamento o recapito?": ["f-correct-what.mp3"],
+    "A che nome registro l'ordine?": ["f-nome.mp3"],
+    "Per che ora desidera la consegna?": ["f-time-dom.mp3"],
+    "Per che ora lo desidera?": ["f-time-asp.mp3"],
+    "Mi dica il nuovo indirizzo: via e numero civico, anche in una frase sola con citofono e interno.": ["f-addr-new.mp3"],
+    "Mi dica l'indirizzo di consegna: via e numero civico, anche in una frase sola con citofono e interno.": ["f-addr-ask.mp3"],
+    "Mi dica la via e il numero civico, anche in una frase sola.": ["f-addr-street.mp3"],
+    "Alla consegna paga in contanti o con carta?": ["f-pay-dom.mp3"],
+    "Al ritiro paga in contanti o con carta?": ["f-pay-asp.mp3"],
+    "A che numero la possiamo richiamare, se serve?": ["f-phone-short.mp3"],
+    "A che numero la possiamo richiamare, se serve? Mi dica pure il numero di telefono.": ["f-phone-long.mp3"],
+    "C'è un nome sul citofono? Se non c'è, mi dica «nessuno».": ["f-citofono.mp3"],
+    "Ha una banconota da 50? Così prepariamo il resto: mi dica la banconota che userà, oppure «importo esatto».": ["f-cashnote.mp3"],
+    "Prima di confermare: ha allergie o intolleranze da segnalare?": ["f-allergens.mp3"],
+    "Sono ancora in attesa della verifica dello staff per gli allergeni: appena la verifica è registrata, proseguiamo.": ["f-blocked-wait.mp3"],
+    "Mi dica «sì, sono io» se è la stessa persona della bozza, oppure «no, sono un'altra persona».": ["f-draft-identity.mp3"],
+    "Capisco: la passo a un operatore (simulato). La chiamata si chiude qui e nessun ordine viene creato.": ["f-operatore.mp3"],
+    "Quale preferisce: Coca-Cola 33cl, Birra 33cl o la bottiglia di Vino della casa 75cl?": ["f-upsell-choice.mp3"],
+    "Desidera anche una Coca-Cola, una birra o una bottiglia di vino?": ["f-upsell-plain.mp3"],
+    "Desidera anche qualcosa da bere? Le propongo: Coca-Cola 33cl — € 3,50, Birra 33cl — € 4,50, Vino della casa 75cl — € 12,00.": ["f-upsell-offers.mp3"],
+    "Un attimo, verifico un'informazione importante con la cucina: finché lo staff non registra la verifica, non posso confermare l'ordine.": ["f-allerg-uncertain.mp3"],
+    "Quale allergia o intolleranza devo segnalare alla cucina? Mi dica ad esempio «glutine», «latte» oppure «arachidi».": ["f-allerg-detail.mp3"],
+    "Registro l'ordine a nome Monica? Se è un'altra persona, mi dica il nome.": ["f-name-monica.mp3"],
+    "Per che ora desidera la consegna, Monica?": ["f-time-dom-monica.mp3"],
+    "E il numero civico in Via Roma?": ["f-civico-roma.mp3"],
+    "Per la consegna: è lei Monica? Le propongo l'indirizzo abituale, che le mostro mascherato per privacy: Via R••• 12 · Citofono: •••. È quello?": ["f-identity-address.mp3"],
+    "Le ripeto l'indirizzo: Via Roma 12 · Citofono: Rossi. Consegniamo nella sua zona. Conferma che è corretto?": ["f-addr-confirm-roma.mp3"],
+    "Le ripeto l'indirizzo: Via Roma 12. Consegniamo nella sua zona. Conferma che è corretto?": ["f-addr-confirm-roma-nocit.mp3"],
+    "Quale pizza desidera?": ["f-cat-pizza.mp3"],
+    "Quale pizza desidera? A menu: Margherita, Diavola, Marinara, Napoletana, Capricciosa, Quattro formaggi, Prosciutto e funghi, Vegetariana, Bufalina, Tonno e cipolla, Boscaiola, Parmigiana, Teglia farcita.": ["f-cat-pizza-menu.mp3"],
+    "Quale bevanda desidera?": ["f-cat-bevanda.mp3"],
+    "Quale bevanda desidera? A menu: Acqua minerale 75cl, Vino della casa 50cl, Caffè espresso, Coca-Cola 33cl, Birra 33cl, Vino della casa 75cl.": ["f-cat-bevanda-menu.mp3"],
+    "Quale dolce desidera?": ["f-cat-dolce.mp3"],
+    "Quale dolce desidera? A menu: Tiramisù.": ["f-cat-dolce-menu.mp3"],
+    "Quale antipasto desidera?": ["f-cat-antipasto.mp3"],
+    "Quale antipasto desidera? A menu: Bruschetta al pomodoro, Burrata e crudo.": ["f-cat-antipasto-menu.mp3"],
+    "Quale primo desidera?": ["f-cat-primo.mp3"],
+    "Quale primo desidera? A menu: Tagliatelle al ragù, Risotto ai funghi.": ["f-cat-primo-menu.mp3"],
+    "Quale secondo desidera?": ["f-cat-secondo.mp3"],
+    "Quale secondo desidera? A menu: Tagliata di manzo.": ["f-cat-secondo-menu.mp3"],
+    "È ancora in linea? Asporto o domicilio?": ["f-n-mode.mp3"],
+    "È ancora in linea? Mi dica pure i piatti.": ["f-n-items.mp3"],
+    "È ancora in linea? Impasto alto o classico?": ["f-n-impasto.mp3"],
+    "È ancora in linea? Con quali spicchi?": ["f-n-spicchi.mp3"],
+    "È ancora in linea? L'ordinazione è corretta?": ["f-n-repeat.mp3"],
+    "È ancora in linea? Anche qualcosa da bere?": ["f-n-upsell.mp3"],
+    "È ancora in linea? Il nome per l'ordine?": ["f-n-name.mp3"],
+    "È ancora in linea? Per che ora?": ["f-n-time.mp3"],
+    "È ancora in linea? L'indirizzo di consegna?": ["f-n-address.mp3"],
+    "È ancora in linea? La ascolto.": ["f-n-ascolto.mp3"],
+    "È ancora in linea? L'indirizzo è corretto?": ["f-n-addr-confirm.mp3"],
+    "È ancora in linea? Usiamo l'indirizzo abituale?": ["f-n-identity.mp3"],
+    "È ancora in linea? Contanti o carta?": ["f-n-payment.mp3"],
+    "È ancora in linea? Che banconota userà?": ["f-n-cashnote.mp3"],
+    "È ancora in linea? Il numero di telefono?": ["f-n-phone.mp3"],
+    "È ancora in linea? Ha allergie da segnalare?": ["f-n-allergens.mp3"],
+    "È ancora in linea? Quale allergia segnalo?": ["f-n-allerg-detail.mp3"],
+    "È ancora in linea? «Sì» per confermare.": ["f-n-confirm.mp3"],
+    "È ancora in linea? Cosa correggiamo?": ["f-n-correct.mp3"],
+    "È ancora in linea? È lei della bozza salvata?": ["f-n-draft.mp3"]
+  };
+  var PHONE_AUDIO_ITEM_ID = {
+    "Bruschetta al pomodoro": "m1", "Burrata e crudo": "m2",
+    "Tagliatelle al ragù": "m3", "Risotto ai funghi": "m4",
+    "Margherita": "m5", "Diavola": "m6", "Marinara": "m17",
+    "Napoletana": "m18", "Capricciosa": "m19", "Quattro formaggi": "m20",
+    "Prosciutto e funghi": "m21", "Vegetariana": "m22", "Bufalina": "m23",
+    "Tonno e cipolla": "m24", "Boscaiola": "m25", "Parmigiana": "m26",
+    "Tagliata di manzo": "m7", "Branzino al forno": "m8", "Tiramisù": "m9",
+    "Acqua minerale 75cl": "m10", "Vino della casa 50cl": "m11",
+    "Caffè espresso": "m12", "Coca-Cola 33cl": "m13", "Birra 33cl": "m14",
+    "Vino della casa 75cl": "m15", "Teglia farcita": "m16"
+  };
+  var PHONE_AUDIO_FLAVOR_SLUG = {
+    "partenopea": "partenopea", "calabrese": "calabrese", "zingara": "zingara",
+    "speck e zola": "speck-e-zola", "margherita": "margherita", "diavola": "diavola"
+  };
+  var PHONE_AUDIO_SPICCHI_SPEECH = {};
+  for (const [flav, slug] of Object.entries(PHONE_AUDIO_FLAVOR_SLUG)) {
+    const words = { 1: "uno spicchio", 2: "due spicchi", 3: "tre spicchi", 4: "quattro spicchi", 5: "cinque spicchi" };
+    for (let q = 1; q <= 8; q++)
+      PHONE_AUDIO_SPICCHI_SPEECH[`${words[q] ?? `${q} spicchi`} ${flav}`] = `spic-${slug}-${q}.mp3`;
+  }
+  var PHONE_AUDIO_SUFFIX_OPERATORE = "Se preferisce, posso passarla a un operatore (simulato): mi dica «operatore», oppure riprovi a dirmelo in altro modo.";
+  var PHONE_AUDIO_PREFIX_PROSEGUO = "Perfetto: proseguo con i dati salvati, senza rileggerli.";
+  var PHONE_AUDIO_PREFIX_STAFF = "Verifica dello staff registrata: possiamo proseguire.";
+  function phoneAudioPriceFiles(eurText) {
+    const m = /^€ (\d+),(\d{2})$/.exec(eurText);
+    if (!m)
+      return null;
+    const e = Number(m[1]);
+    const c = Number(m[2]);
+    if (e > 199)
+      return null;
+    const out = e === 1 ? ["un-euro.mp3"] : [`n-${e}.mp3`, "euro.mp3"];
+    if (c > 0)
+      out.push(`e-${c}.mp3`);
+    return out;
+  }
+  function phoneAudioTimeFiles(hhmm) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm);
+    if (!m)
+      return null;
+    const out = [`n-${Number(m[1])}.mp3`];
+    if (Number(m[2]) > 0)
+      out.push(`e-${Number(m[2])}.mp3`);
+    return out;
+  }
+  function phoneAudioSpicchiTextFiles(text) {
+    const out = [];
+    for (const p of text.split(", ")) {
+      const m = /^(\d+) spicchi (.+)$/.exec(p);
+      if (m) {
+        const slug = PHONE_AUDIO_FLAVOR_SLUG[m[2]];
+        const q = Number(m[1]);
+        if (!slug || q < 1 || q > 8)
+          return null;
+        out.push(`spic-${slug}-${q}.mp3`);
+      } else {
+        const slug = PHONE_AUDIO_FLAVOR_SLUG[p];
+        if (!slug)
+          return null;
+        out.push(`spic-${slug}-1.mp3`);
+      }
+    }
+    return out.length ? out : null;
+  }
+  function phoneAudioSpicchiSpeechFiles(text) {
+    const keys = Object.keys(PHONE_AUDIO_SPICCHI_SPEECH).sort((a, b) => b.length - a.length);
+    let rest = text;
+    const out = [];
+    while (rest) {
+      const k = keys.find((key) => rest === key || rest.startsWith(key + ", ") || rest.startsWith(key + " e "));
+      if (!k)
+        return null;
+      out.push(PHONE_AUDIO_SPICCHI_SPEECH[k]);
+      if (rest === k)
+        rest = "";
+      else if (rest.startsWith(k + ", "))
+        rest = rest.slice(k.length + 2);
+      else
+        rest = rest.slice(k.length + 3);
+    }
+    return out.length ? out : null;
+  }
+  function phoneAudioTegliaTail(rest, out, recapForm) {
+    if (rest.startsWith(" con impasto ")) {
+      const imp = rest.startsWith(" con impasto alto") ? "alto" : rest.startsWith(" con impasto classico") ? "classico" : null;
+      if (!imp)
+        return false;
+      out.push(`impasto-${imp}.mp3`);
+      rest = rest.slice(` con impasto ${imp}`.length);
+    }
+    if (recapForm && rest.startsWith(" — spicchi: ")) {
+      const sp = phoneAudioSpicchiTextFiles(rest.slice(" — spicchi: ".length));
+      if (!sp)
+        return false;
+      out.push("spicchi-label.mp3", ...sp);
+      rest = "";
+    }
+    if (!recapForm && rest.startsWith(", con ")) {
+      const sp = phoneAudioSpicchiSpeechFiles(rest.slice(", con ".length));
+      if (!sp)
+        return false;
+      out.push("con.mp3", ...sp);
+      rest = "";
+    }
+    return rest === "";
+  }
+  function phoneAudioRecapEntryFiles(entry) {
+    const m = /^(\d+) × (.+) — (€ \d+,\d{2})$/.exec(entry);
+    if (!m)
+      return null;
+    const qty = Number(m[1]);
+    const label = m[2];
+    const price = phoneAudioPriceFiles(m[3]);
+    if (!price || qty < 1 || qty > 6 || /\(.+\)$/.test(label))
+      return null;
+    if (label.startsWith("Teglia farcita")) {
+      const out = [`itemq-m16-${qty}.mp3`];
+      if (!phoneAudioTegliaTail(label.slice("Teglia farcita".length), out, true))
+        return null;
+      out.push(...price);
+      return out;
+    }
+    const id = PHONE_AUDIO_ITEM_ID[label];
+    if (!id || id === "m16")
+      return null;
+    return [`itemq-${id}-${qty}.mp3`, ...price];
+  }
+  function phoneAudioRecapFiles(recap) {
+    const out = [];
+    for (const entry of recap.split("; ")) {
+      const f = phoneAudioRecapEntryFiles(entry);
+      if (!f)
+        return null;
+      out.push(...f);
+    }
+    return out.length ? out : null;
+  }
+  function phoneAudioLineSpeechFiles(entry) {
+    if (entry.startsWith("teglia farcita")) {
+      const out = ["teglia.mp3"];
+      return phoneAudioTegliaTail(entry.slice("teglia farcita".length), out, false) ? out : null;
+    }
+    const m = /^(\d+) × (.+)$/.exec(entry);
+    if (!m)
+      return null;
+    const qty = Number(m[1]);
+    if (qty < 1 || qty > 6 || /\(.+\)$/.test(m[2]))
+      return null;
+    const id = PHONE_AUDIO_ITEM_ID[m[2]];
+    if (!id || id === "m16")
+      return null;
+    return [`itemq-${id}-${qty}.mp3`];
+  }
+  function phoneAudioPayFiles(pay) {
+    if (pay === "POS alla consegna")
+      return ["pay-pos.mp3"];
+    if (pay === "Carta — da pagare al ritiro")
+      return ["pay-carta-ritiro.mp3"];
+    if (pay === "Contanti")
+      return ["pay-contanti.mp3"];
+    if (pay === "Contanti (importo esatto)")
+      return ["pay-contanti-esatto.mp3"];
+    if (pay === "Contanti (banconota non indicata)")
+      return ["pay-contanti-nonindicata.mp3"];
+    const m = /^Contanti \(banconota da (5|10|20|50|100) €\)/.exec(pay);
+    if (m)
+      return [`pay-contanti-${m[1]}.mp3`];
+    return null;
+  }
+  function phoneAudioAddressFiles(addr) {
+    if (addr === "Via Roma 12 · Citofono: Rossi")
+      return ["seg-addr-roma-rossi.mp3"];
+    if (addr === "Via Roma 12")
+      return ["seg-addr-roma.mp3"];
+    return null;
+  }
+  function phoneAudioDigitsFiles(phone) {
+    const digits = phone.replace(/\D/g, "");
+    if (!digits)
+      return null;
+    return [...digits].map((d) => `n-${Number(d)}.mp3`);
+  }
+  function phoneAudioStepFiles(t) {
+    let m = /^Le ripeto l'ordinazione: (.+)\. Totale( piatti)? (€ \d+,\d{2})(?:(, consegna esclusa: il costo te lo confermiamo noi\.)|\.)$/.exec(t);
+    if (m) {
+      const recap = phoneAudioRecapFiles(m[1]);
+      const price = phoneAudioPriceFiles(m[3]);
+      if (!recap || !price)
+        return null;
+      const out = ["seg-ripeto.mp3", ...recap, m[2] ? "seg-totale-piatti.mp3" : "seg-totale.mp3", ...price];
+      if (m[4])
+        out.push("seg-consegna-esclusa.mp3");
+      return out;
+    }
+    m = /^Riepilogo: (.+)\. Totale piatti (€ \d+,\d{2}), consegna esclusa: il costo te lo confermiamo noi\. Consegna a domicilio a nome (.+), indirizzo (.+), alle (\d{2}:\d{2})\. Pagamento: (.+)\. Numero di richiamata: ([\d ]+)\. Conferma l'ordine\?$/.exec(t);
+    if (m) {
+      const recap = phoneAudioRecapFiles(m[1]);
+      const price = phoneAudioPriceFiles(m[2]);
+      const addr = phoneAudioAddressFiles(m[4]);
+      const time = phoneAudioTimeFiles(m[5]);
+      const pay = phoneAudioPayFiles(m[6]);
+      const digits = phoneAudioDigitsFiles(m[7]);
+      if (!recap || !price || m[3] !== "Monica" || !addr || !time || !pay || !digits)
+        return null;
+      return ["seg-riepilogo.mp3", ...recap, "seg-totale-piatti.mp3", ...price, "seg-consegna-esclusa.mp3", "seg-consegna-a.mp3", "seg-nome-monica.mp3", "seg-indirizzo.mp3", ...addr, "seg-alle.mp3", ...time, "seg-pagamento.mp3", ...pay, "seg-recapito.mp3", ...digits, "seg-conferma-ordine.mp3"];
+    }
+    m = /^Riepilogo: (.+)\. Totale (€ \d+,\d{2})\. Ritiro a nome (.+) alle (\d{2}:\d{2})\. Pagamento: (.+)\. Numero di richiamata: ([\d ]+)\. Conferma l'ordine\?$/.exec(t);
+    if (m) {
+      const recap = phoneAudioRecapFiles(m[1]);
+      const price = phoneAudioPriceFiles(m[2]);
+      const time = phoneAudioTimeFiles(m[4]);
+      const pay = phoneAudioPayFiles(m[5]);
+      const digits = phoneAudioDigitsFiles(m[6]);
+      if (!recap || !price || m[3] !== "Monica" || !time || !pay || !digits)
+        return null;
+      return ["seg-riepilogo.mp3", ...recap, "seg-totale.mp3", ...price, "seg-ritiro-a.mp3", "seg-nome-monica.mp3", "seg-alle.mp3", ...time, "seg-pagamento.mp3", ...pay, "seg-recapito.mp3", ...digits, "seg-conferma-ordine.mp3"];
+    }
+    m = /^Grazie (.+), l'ordine è in preparazione: lo consegniamo in (.+) alle (\d{2}:\d{2})\. Arrivederci!$/.exec(t);
+    if (m) {
+      const addr = phoneAudioAddressFiles(m[2]);
+      const time = phoneAudioTimeFiles(m[3]);
+      if (m[1] !== "Monica" || !addr || !time)
+        return null;
+      return ["seg-grazie-monica.mp3", "seg-consegniamo-in.mp3", ...addr, "seg-alle.mp3", ...time, "seg-arrivederci.mp3"];
+    }
+    m = /^Grazie (.+), l'ordine è in preparazione: la aspettiamo alle (\d{2}:\d{2})\. Arrivederci!$/.exec(t);
+    if (m) {
+      const time = phoneAudioTimeFiles(m[2]);
+      if (m[1] !== "Monica" || !time)
+        return null;
+      return ["seg-grazie-monica.mp3", "seg-aspettiamo.mp3", ...time, "seg-arrivederci.mp3"];
+    }
+    m = /^Va bene: ho azzerato nome, indirizzo e recapito della bozza, senza rileggerli\. I piatti restano: (.+)\. Desidera aggiungere altro\? Se ha finito, dica «è tutto»\.$/.exec(t);
+    if (m) {
+      if (m[1] === "nessun piatto ancora registrato")
+        return ["seg-draft-head.mp3", "seg-draft-none.mp3", "seg-draft-tail.mp3"];
+      const recap = phoneAudioRecapFiles(m[1]);
+      if (!recap)
+        return null;
+      return ["seg-draft-head.mp3", ...recap, "seg-draft-tail.mp3"];
+    }
+    m = /^Un attimo, verifico un'informazione importante con la cucina: l'allergia dichiarata \((.+)\) riguarda (.+) tra i piatti ordinati\. Finché lo staff non registra la verifica, non posso confermare l'ordine\.$/.exec(t);
+    if (m) {
+      const algFile = `alg-${m[1].toLowerCase().replace(/\s+/g, "-")}.mp3`;
+      if (!PHONE_AUDIO_ALLERGENS.includes(algFile))
+        return null;
+      const out = ["seg-allerg-head.mp3", algFile, "seg-allerg-mid.mp3"];
+      for (const name of m[2].split(", ")) {
+        const id = PHONE_AUDIO_ITEM_ID[name];
+        if (!id)
+          return null;
+        out.push(`item-${id}.mp3`);
+      }
+      out.push("seg-allerg-tail.mp3");
+      return out;
+    }
+    m = /^Per che ora lo desidera, (.+)\? Il primo ritiro possibile è alle (\d{2}:\d{2})\.$/.exec(t);
+    if (m) {
+      const time = phoneAudioTimeFiles(m[2]);
+      if (m[1] !== "Monica" || !time)
+        return null;
+      return ["seg-time-asp-monica.mp3", ...time];
+    }
+    m = /^Mi dispiace: (Cagliari|Selargius|Monserrato|Quartucciu|Elmas|Assemini|Sestu) è fuori dalla zona di consegna dichiarata per questa demo — consegniamo solo a Quartu Sant'Elena\. La passo a un operatore \(simulato\) per le alternative: la chiamata si chiude qui e nessun ordine viene creato\.$/.exec(t);
+    if (m)
+      return [`f-ooz-${m[1].toLowerCase()}.mp3`];
+    return null;
+  }
+  var PHONE_AUDIO_ALLERGENS = ["alg-glutine.mp3", "alg-lattosio.mp3", "alg-latte.mp3", "alg-arachidi.mp3", "alg-crostacei.mp3", "alg-uova.mp3", "alg-pesce.mp3", "alg-solfiti.mp3", "alg-frutta-secca.mp3", "alg-sedano.mp3", "alg-soia.mp3", "alg-senape.mp3", "alg-sesamo.mp3"];
+  function phoneAudioAssembledFiles(t) {
+    let rest = t;
+    const out = [];
+    let consumed = false;
+    const eatSentence = (literal, file) => {
+      if (rest === literal) {
+        out.push(file);
+        rest = "";
+        consumed = true;
+        return true;
+      }
+      if (rest.startsWith(literal + " ")) {
+        out.push(file);
+        rest = rest.slice(literal.length + 1);
+        consumed = true;
+        return true;
+      }
+      return false;
+    };
+    if (eatSentence(PHONE_AUDIO_PREFIX_PROSEGUO, "seg-proseguo.mp3"))
+      ;
+    let guard = 0;
+    while (rest && guard++ < 12) {
+      if (eatSentence("Domicilio, perfetto.", "seg-domicilio.mp3"))
+        continue;
+      if (eatSentence("Asporto, perfetto.", "seg-asporto.mp3"))
+        continue;
+      if (eatSentence("Impasto alto, perfetto.", "seg-impasto-alto.mp3"))
+        continue;
+      if (eatSentence("Impasto classico, perfetto.", "seg-impasto-classico.mp3"))
+        continue;
+      if (rest.startsWith("Tolgo: ")) {
+        const tail = rest.slice("Tolgo: ".length);
+        const name = tail.endsWith(".") && !tail.slice(0, -1).includes(". ") ? tail.slice(0, -1) : tail.split(". ")[0];
+        const id = PHONE_AUDIO_ITEM_ID[name];
+        if (!id || name.includes(". "))
+          return null;
+        out.push("seg-tolgo.mp3", `item-${id}.mp3`);
+        rest = tail === name + "." ? "" : tail.slice(name.length + 2);
+        consumed = true;
+        continue;
+      }
+      if (rest.startsWith("Spicchi: ")) {
+        const tail = rest.slice("Spicchi: ".length);
+        const seg = tail.endsWith(".") && !tail.slice(0, -1).includes(". ") ? tail.slice(0, -1) : tail.split(". ")[0];
+        const sp = phoneAudioSpicchiTextFiles(seg);
+        if (!sp)
+          return null;
+        out.push("seg-spicchi.mp3", ...sp);
+        rest = tail === seg + "." ? "" : tail.slice(seg.length + 2);
+        consumed = true;
+        continue;
+      }
+      if (rest.startsWith("Perfetto: ")) {
+        const tail = rest.slice("Perfetto: ".length);
+        const block = tail.endsWith(".") && !tail.slice(0, -1).includes(". ") ? tail.slice(0, -1) : tail.split(". ")[0];
+        const files = ["seg-perfetto.mp3"];
+        let ok = true;
+        for (const e of block.split("; ")) {
+          const f = phoneAudioLineSpeechFiles(e);
+          if (!f) {
+            ok = false;
+            break;
+          }
+          files.push(...f);
+        }
+        if (!ok)
+          return null;
+        out.push(...files);
+        rest = tail === block + "." ? "" : tail.slice(block.length + 2);
+        consumed = true;
+        continue;
+      }
+      if (rest.startsWith("Non disponibile nel menu: ")) {
+        const tail = rest.slice("Non disponibile nel menu: ".length);
+        const seg = tail.endsWith(".") && !tail.slice(0, -1).includes(". ") ? tail.slice(0, -1) : tail.split(". ")[0];
+        const files = ["seg-nondisp.mp3"];
+        let ok = true;
+        for (const n of seg.split(", ")) {
+          const id = PHONE_AUDIO_ITEM_ID[n];
+          if (!id) {
+            ok = false;
+            break;
+          }
+          files.push(`item-${id}.mp3`);
+        }
+        if (!ok)
+          return null;
+        out.push(...files);
+        rest = tail === seg + "." ? "" : tail.slice(seg.length + 2);
+        consumed = true;
+        continue;
+      }
+      break;
+    }
+    if (rest === "")
+      return consumed ? out : null;
+    if (PHONE_AUDIO_FIXED[rest]) {
+      out.push(...PHONE_AUDIO_FIXED[rest]);
+      return out;
+    }
+    const step = phoneAudioStepFiles(rest);
+    if (step) {
+      out.push(...step);
+      return out;
+    }
+    return null;
+  }
+  function phoneAudioResolve(text) {
+    const t = String(text ?? "").replace(/\s+/g, " ").trim();
+    if (!t)
+      return null;
+    if (PHONE_AUDIO_FIXED[t])
+      return PHONE_AUDIO_FIXED[t].slice();
+    if (t.endsWith(" " + PHONE_AUDIO_SUFFIX_OPERATORE)) {
+      const inner = phoneAudioResolve(t.slice(0, t.length - PHONE_AUDIO_SUFFIX_OPERATORE.length - 1));
+      return inner ? [...inner, "seg-operatore.mp3"] : null;
+    }
+    if (t.startsWith(PHONE_AUDIO_PREFIX_STAFF + " ")) {
+      const inner = phoneAudioResolve(t.slice(PHONE_AUDIO_PREFIX_STAFF.length + 1));
+      return inner ? ["seg-staff-ok.mp3", ...inner] : null;
+    }
+    const step = phoneAudioStepFiles(t);
+    if (step)
+      return step;
+    return phoneAudioAssembledFiles(t);
+  }
   class PhoneCallController {
     slots = createPhoneSlots();
     menu = [];
@@ -2095,6 +2571,7 @@ ${allergen}${alcoholLine}`;
     silenceTimer = null;
     watchdogTimer = null;
     tts = null;
+    audioPlayer = null;
     errCount = 0;
     screenOnly = false;
     micDropped = false;
@@ -2376,29 +2853,25 @@ ${allergen}${alcoholLine}`;
           this.timers.clearInterval(this.tts.poll);
       }
       this.tts = null;
+          this.stopAudioPlayer();
     }
     afterSpeak() {
       if (this.callActive && this.wantListen && !this.dead)
         this.startRecognition();
     }
     speakRaw(text) {
-      const syn = this.deps.synthesis;
-      const mk = this.deps.createUtterance;
-      if (!syn || !mk) {
+      const files = phoneAudioResolve(text);
+      if (!files || files.length === 0) {
+        // Nessun audio reale per questa battuta: resta solo a schermo.
+        // Mai la sintesi vocale del telefono come ripiego.
+        this.logEvent("audio-mancante", "Battuta senza audio reale: resta solo a schermo", `${text.length} caratteri`);
         this.afterSpeak();
         return;
       }
       try {
-        if (syn.speaking || syn.pending) {
-          try {
-            syn.cancel();
-          } catch {}
-        }
-        const u = mk(text);
-        u.lang = "it-IT";
-        const voice = syn.getVoices().find((v) => (v.lang ?? "").toLowerCase().startsWith("it"));
-        if (voice)
-          u.voice = voice;
+        if (this.tts && !this.tts.done && this.tts.finish)
+          this.tts.finish("interrotto");
+        this.stopAudioPlayer();
         this.micDropped = false;
         this.setSpeaking(true);
         listenSpeakStart(this.guard);
@@ -2408,53 +2881,96 @@ ${allergen}${alcoholLine}`;
           calledAt: this.timers.now(),
           startedAt: 0,
           done: false,
-          poll: null
+          poll: null,
+          finish: null
         };
         this.tts = watch;
-        this.logEvent("sintesi-inizio", "Inizio sintesi vocale", `${text.length} caratteri`);
+        this.logEvent("sintesi-inizio", "Inizio audio vocale", `${files.length} frammenti audio`);
+        const player = new Audio();
+        this.audioPlayer = player;
+        let idx = 0;
+        let gapTimer = null;
         const finish = (how) => {
           if (watch.done)
             return;
           watch.done = true;
           if (watch.poll != null)
             this.timers.clearInterval(watch.poll);
+          if (gapTimer != null)
+            this.timers.clearTimeout(gapTimer);
+          try {
+            player.pause();
+          } catch {}
+          if (this.audioPlayer === player)
+            this.audioPlayer = null;
           if (this.tts === watch)
             this.tts = null;
           this.setSpeaking(false);
           listenSpeakEnd(this.guard, this.timers.now());
-          this.logEvent("sintesi-fine", "Fine sintesi vocale", watch.startedAt === 0 ? `mai partita (${how})` : how);
+          this.logEvent("sintesi-fine", "Fine audio vocale", watch.startedAt === 0 ? `mai partito (${how})` : how);
           this.armPostTtsWatch();
           this.afterSpeak();
         };
-        u.onstart = () => {
+        watch.finish = finish;
+        const playNext = () => {
+          if (watch.done)
+            return;
+          if (idx >= files.length) {
+            finish("onended");
+            return;
+          }
+          const src = PHONE_AUDIO_BASE + files[idx];
+          idx += 1;
+          try {
+            player.src = src;
+            const p = player.play();
+            if (p && typeof p.catch === "function")
+              p.catch(() => finish("errore audio"));
+          } catch {
+            finish("errore audio");
+          }
+        };
+        player.onplaying = () => {
           if (!watch.done && watch.startedAt === 0)
             watch.startedAt = this.timers.now();
         };
-        u.onend = () => finish("onend");
-        u.onerror = () => finish("errore sintesi");
+        player.onended = () => {
+          if (watch.done)
+            return;
+          if (idx >= files.length) {
+            finish("onended");
+            return;
+          }
+          gapTimer = this.timers.setTimeout(playNext, 90);
+        };
+        player.onerror = () => finish("errore audio");
         watch.poll = this.timers.setInterval(() => {
           const now = this.timers.now();
           if (watch.startedAt === 0) {
-            if (now - watch.calledAt >= PHONE_TTS_START_TIMEOUT_MS)
-              finish("watchdog: onstart mai arrivato");
+            if (now - watch.calledAt >= PHONE_AUDIO_START_TIMEOUT_MS)
+              finish("watchdog: audio mai partito");
             return;
           }
-          if (!syn.speaking) {
-            finish("speaking spento");
-            return;
-          }
-          const limit = Math.max(2500, watch.text.length * 75);
+          const limit = Math.max(4e3, watch.text.length * 75);
           if (now - watch.startedAt >= limit)
             finish("watchdog: durata massima");
         }, 250);
-        syn.speak(u);
+        playNext();
       } catch {
         this.cancelTtsWatch();
         this.setSpeaking(false);
         listenSpeakEnd(this.guard, this.timers.now());
-        this.logEvent("sintesi-fine", "Fine sintesi vocale", "sintesi non avviabile");
+        this.logEvent("sintesi-fine", "Fine audio vocale", "audio non avviabile");
         this.armPostTtsWatch();
         this.afterSpeak();
+      }
+    }
+    stopAudioPlayer() {
+      if (this.audioPlayer) {
+        try {
+          this.audioPlayer.pause();
+        } catch {}
+        this.audioPlayer = null;
       }
     }
     noteSpeechActivity() {
